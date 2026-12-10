@@ -1,0 +1,355 @@
+﻿/* CONSORCIO360 - Ajustes compartidos */
+
+/* Imagen de bienvenida */
+.admin-welcome,
+.neighbor-welcome {
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  background-position: center center !important;
+  overflow: hidden;
+}
+
+.admin-welcome {
+  background-image:
+    linear-gradient(90deg, rgb(18 59 89 / 78%), rgb(25 79 119 / 28%)),
+    url('../assets/hero.png') !important;
+}
+
+.neighbor-welcome {
+  background-image:
+    linear-gradient(90deg, rgb(41 72 63 / 78%), rgb(54 93 82 / 28%)),
+    url('../assets/hero.png') !important;
+}
+
+/* Eliminamos adornos que interferían con la imagen */
+.admin-welcome::after,
+.neighbor-welcome::after,
+.admin-welcome-decoration,
+.neighbor-welcome-decoration {
+  display: none !important;
+}
+
+.admin-welcome-content,
+.neighbor-welcome-content {
+  position: relative;
+  z-index: 2;
+}
+
+/* Tarjetas con colores suaves */
+.admin-module-card,
+.neighbor-module-card {
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.admin-module-card:nth-child(4n + 1),
+.neighbor-module-card:nth-child(4n + 1) {
+  background: linear-gradient(135deg, #ffffff, #e5f0f7);
+}
+
+.admin-module-card:nth-child(4n + 2),
+.neighbor-module-card:nth-child(4n + 2) {
+  background: linear-gradient(135deg, #ffffff, #fff1e4);
+}
+
+.admin-module-card:nth-child(4n + 3),
+.neighbor-module-card:nth-child(4n + 3) {
+  background: linear-gradient(135deg, #ffffff, #e8f1e9);
+}
+
+.admin-module-card:nth-child(4n),
+.neighbor-module-card:nth-child(4n) {
+  background: linear-gradient(135deg, #ffffff, #f0eef7);
+}
+
+.admin-module-card:hover,
+.neighbor-module-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgb(35 72 95 / 12%);
+}
+
+/* Vecino: tres tarjetas arriba y dos centradas abajo */
+.neighbor-layout .neighbor-module-grid {
+  display: grid !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  gap: 18px;
+}
+
+.neighbor-layout .neighbor-module-grid > .neighbor-module-card {
+  grid-column: span 2 !important;
+  min-width: 0;
+  width: 100%;
+}
+
+.neighbor-layout .neighbor-module-grid > .neighbor-module-card:nth-last-child(2) {
+  grid-column: 2 / span 2 !important;
+}
+
+.neighbor-layout .neighbor-module-grid > .neighbor-module-card:last-child {
+  grid-column: 4 / span 2 !important;
+}
+
+/* Tablet */
+@media (max-width: 1050px) {
+  .neighbor-layout .neighbor-module-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .neighbor-layout .neighbor-module-grid > .neighbor-module-card,
+  .neighbor-layout .neighbor-module-grid > .neighbor-module-card:nth-last-child(2),
+  .neighbor-layout .neighbor-module-grid > .neighbor-module-card:last-child {
+    grid-column: auto !important;
+  }
+}
+
+/* Celular */
+@media (max-width: 700px) {
+  .neighbor-layout .neighbor-module-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* =========================================
+   CONSORCIO360 - AJUSTE DE CONTRASTE Y TIPOGRAFIA
+   ========================================= */
+
+/* Tipografia general */
+.admin-layout,
+.neighbor-layout {
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #304653;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Textos de lectura */
+.admin-content p,
+.neighbor-content p,
+.admin-module-text span,
+.neighbor-module-text span {
+  color: #52636d;
+  font-size: 14px;
+  line-height: 1.55;
+  font-weight: 500;
+}
+
+/* Titulos principales */
+.admin-welcome h1,
+.neighbor-welcome h1 {
+  font-size: clamp(27px, 3vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+}
+
+/* Titulos de secciones */
+.admin-section-heading h2,
+.neighbor-section-heading h2 {
+  color: #304653;
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+/* Etiquetas pequeñas: más legibles */
+.admin-eyebrow,
+.neighbor-eyebrow {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+/* Una única familia de color para las tarjetas */
+.admin-module-card,
+.neighbor-module-card {
+  background: linear-gradient(135deg, #fffaf5 0%, #f8e8d7 100%) !important;
+  border: 1px solid #ead4bf !important;
+  box-shadow: 0 5px 16px rgb(91 65 42 / 7%);
+  border-radius: 18px;
+}
+
+.admin-module-card:hover,
+.neighbor-module-card:hover {
+  background: linear-gradient(135deg, #fff7ee 0%, #f3dfca 100%) !important;
+  border-color: #dfb990 !important;
+  box-shadow: 0 10px 24px rgb(91 65 42 / 12%);
+}
+
+/* Nombres de los módulos */
+.admin-module-text strong,
+.neighbor-module-text strong {
+  color: #304653;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* Iconos con un único acento cálido */
+.admin-module-icon,
+.neighbor-module-icon {
+  color: #a9602c;
+  background: #f4dfca;
+  border-color: #e9c9aa;
+}
+
+/* Logo: eliminamos el recuadro exterior */
+.brand-logo-frame {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  overflow: visible;
+}
+
+.brand-logo-image {
+  max-width: 190px;
+  height: 88px;
+  object-fit: contain;
+}
+
+/* Mejor lectura en pantallas pequeñas */
+@media (max-width: 700px) {
+  .admin-welcome h1,
+  .neighbor-welcome h1 {
+    font-size: 26px;
+  }
+
+  .admin-section-heading h2,
+  .neighbor-section-heading h2 {
+    font-size: 20px;
+  }
+
+  .admin-content p,
+  .neighbor-content p {
+    font-size: 14px;
+  }
+
+  .brand-logo-image {
+    height: 42px;
+  }
+}
+
+/* =========================================
+   TIPOGRAFIA DEFINITIVA - CONSORCIO360
+   ========================================= */
+
+.admin-layout,
+.neighbor-layout,
+.admin-layout button,
+.neighbor-layout button {
+  font-family: "Montserrat", "Segoe UI", sans-serif !important;
+}
+
+/* Textos generales */
+.admin-content,
+.neighbor-content {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* Bienvenida */
+.admin-welcome h1,
+.neighbor-welcome h1 {
+  font-size: clamp(30px, 3vw, 36px) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.8px;
+}
+
+/* Titulos de seccion */
+.admin-section-heading h2,
+.neighbor-section-heading h2 {
+  font-size: 25px !important;
+  font-weight: 700 !important;
+}
+
+/* Navegacion lateral */
+.admin-nav-item,
+.neighbor-nav-item {
+  font-size: 15px !important;
+  font-weight: 600 !important;
+}
+
+/* Tarjetas */
+.admin-module-text strong,
+.neighbor-module-text strong {
+  font-size: 18px !important;
+  font-weight: 700 !important;
+}
+
+.admin-module-text span,
+.neighbor-module-text span {
+  font-size: 14px !important;
+  font-weight: 500 !important;
+}
+
+/* Texto descriptivo */
+.admin-content p,
+.neighbor-content p {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.65;
+}
+
+/* Etiquetas */
+.admin-eyebrow,
+.neighbor-eyebrow {
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  letter-spacing: 1.1px;
+}
+
+/* Barra superior y usuario */
+.admin-topbar,
+.neighbor-topbar {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.admin-user-info strong,
+.neighbor-user-info strong {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.admin-user-info span,
+.neighbor-user-info span {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Lectura adaptable */
+@media (max-width: 700px) {
+  .admin-welcome h1,
+  .neighbor-welcome h1 {
+    font-size: 28px !important;
+  }
+
+  .admin-section-heading h2,
+  .neighbor-section-heading h2 {
+    font-size: 22px !important;
+  }
+
+  .admin-module-text strong,
+  .neighbor-module-text strong {
+    font-size: 17px !important;
+  }
+}
+
+/* Ajustes finales del panel de administrador */
+.admin-welcome-content p {
+  color: #e3f1f8 !important;
+}
+
+.admin-layout .admin-module-card {
+  background: linear-gradient(135deg, #f5f9f5 0%, #e8f0e9 100%) !important;
+  border: 1px solid #cbdccf !important;
+}
+
+.admin-layout .admin-module-card:hover {
+  background: linear-gradient(135deg, #eef5ef 0%, #dceade 100%) !important;
+  border-color: #adc8b2 !important;
+}
+
+.admin-layout .admin-module-icon {
+  color: #527c70 !important;
+  background: #e1ece3 !important;
+  border-color: #c5d9c9 !important;
+}
