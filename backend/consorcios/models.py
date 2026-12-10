@@ -1,3 +1,4 @@
+﻿
 from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
 
@@ -30,18 +31,31 @@ class Unidad(models.Model):
         blank=True,
         related_name='unidades',
     )
-    numero = models.CharField(max_length=10)          # ej: "3B"
-    piso = models.CharField(max_length=10, blank=True)
+    piso = models.CharField(max_length=10)
+    departamento = models.CharField(max_length=10)
     porcentaje_fiscal = models.DecimalField(
         max_digits=5,
         decimal_places=2,
-        validators=[MinValueValidator(0), MaxValueValidator(100)],
+        validators=[
+            MinValueValidator(0),
+            MaxValueValidator(100),
+        ],
         help_text='Porcentaje (0 a 100) que aporta la unidad al prorrateo.',
     )
 
     class Meta:
-        unique_together = ('consorcio', 'numero')
-        ordering = ['numero']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['consorcio', 'piso', 'departamento'],
+                name='uq_unidad_consorcio_piso_departamento',
+            ),
+        ]
+        ordering = ['piso', 'departamento']
 
     def __str__(self):
-        return f'{self.consorcio.nombre} - Unidad {self.numero}'
+        return (
+            f'{self.consorcio.nombre} - '
+            f'Piso {self.piso}, Departamento {self.departamento}'
+        )
+
+

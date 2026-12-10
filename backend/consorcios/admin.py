@@ -13,5 +13,11 @@ class ConsorcioAdmin(admin.ModelAdmin):
 
 @admin.register(Unidad)
 class UnidadAdmin(admin.ModelAdmin):
-    list_display = ('numero', 'consorcio', 'propietario', 'porcentaje_fiscal')
+    list_display = (
+    'consorcio',
+    'piso',
+    'departamento',
+    'propietario',
+    'porcentaje_fiscal',
+)
     list_filter = ('consorcio',)
