@@ -1,7 +1,9 @@
-﻿.admin-payments-section {
+﻿
+.admin-payments-section {
   display: flex;
   flex-direction: column;
   gap: 24px;
+  color: #30483f;
 }
 
 .admin-payments-section .admin-section-heading {
@@ -26,6 +28,183 @@
 .admin-payment-actions button:disabled {
   opacity: .6;
   cursor: wait;
+}
+
+.admin-payments-subtitle {
+  margin: 12px 0 0;
+  color: #30483f;
+  font-size: 1.2rem;
+}
+
+.admin-payments-description {
+  margin: -16px 0 0;
+  color: #71818a;
+  font-size: .9rem;
+}
+
+.admin-payments-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: -8px;
+}
+
+.admin-payments-filters > div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 220px;
+}
+
+.admin-payments-filters label {
+  color: #40564b;
+  font-size: .9rem;
+  font-weight: 700;
+}
+
+.admin-payments-filters select,
+.admin-payments-toolbar select {
+  min-height: 42px;
+  padding: 9px 36px 9px 12px;
+  border: 1px solid #cbd9d0;
+  border-radius: 9px;
+  background-color: #fff;
+  color: #30483f;
+  font: inherit;
+  cursor: pointer;
+}
+
+.admin-payments-filters select:focus,
+.admin-payments-toolbar select:focus {
+  outline: 3px solid rgba(82, 124, 112, .16);
+  border-color: #527c70;
+}
+
+.admin-payments-total-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.admin-payments-total-summary article {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 18px;
+  border: 1px solid #dce8e1;
+  border-radius: 13px;
+  background: #fff;
+}
+
+.admin-payments-total-summary span {
+  color: #71818a;
+  font-size: .85rem;
+}
+
+.admin-payments-total-summary strong {
+  color: #365d70;
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.admin-payments-total-summary .total-recaudado {
+  color: #28734a;
+}
+
+.admin-payments-total-summary .total-pendiente {
+  color: #a34a3f;
+}
+
+.admin-payments-total-summary .total-favor {
+  color: #24558c;
+}
+
+.admin-payments-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #d5ded8;
+  border-radius: 11px;
+  background: #fff;
+}
+
+.admin-payments-balance-table {
+  width: 100%;
+  min-width: 1050px;
+  border-collapse: collapse;
+  background: #fff;
+  font-size: .88rem;
+}
+
+.admin-payments-balance-table th,
+.admin-payments-balance-table td {
+  padding: 13px 12px;
+  border: 1px solid #d5ded8;
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.admin-payments-balance-table th {
+  background: #edf4ef;
+  color: #30483f;
+  font-weight: 700;
+}
+
+.admin-payments-balance-table tbody tr:nth-child(even) {
+  background: #f8faf8;
+}
+
+.admin-payments-balance-table tbody tr:hover {
+  background: #eef5ef;
+}
+
+.admin-payments-balance-table tbody tr.fila-nuevo-consorcio td {
+  border-top: 3px solid #78988a;
+}
+
+.admin-payments-balance-table tbody tr.fila-nuevo-periodo td {
+  border-top: 2px solid #b3c8bb;
+}
+
+.admin-payments-balance-table tbody tr.fila-nuevo-consorcio td:first-child,
+.admin-payments-balance-table tbody tr.fila-nuevo-periodo td:nth-child(2) {
+  color: #315e49;
+  font-weight: 700;
+}
+
+.admin-balance-status {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: .8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.admin-balance-status.al-dia {
+  background: #e2f3e7;
+  color: #24623b;
+}
+
+.admin-balance-status.parcial {
+  background: #fff1d6;
+  color: #875b12;
+}
+
+.admin-balance-status.pendiente {
+  background: #fde7e7;
+  color: #a32f2f;
+}
+
+.admin-balance-status.a-favor {
+  background: #e3efff;
+  color: #24558c;
+}
+
+.admin-payments-individual-title {
+  margin-top: 16px;
+  padding-top: 26px;
+  border-top: 1px solid #d5ded8;
 }
 
 .admin-payments-summary {
@@ -60,15 +239,6 @@
   align-items: center;
   gap: 12px;
   color: #40545e;
-}
-
-.admin-payments-toolbar select {
-  border: 1px solid #d7e2e8;
-  border-radius: 9px;
-  padding: 9px 12px;
-  background: #fff;
-  color: #304650;
-  font: inherit;
 }
 
 .admin-payments-list {
@@ -210,13 +380,19 @@
   color: #315e49;
 }
 
-@media (max-width: 760px) {
-  .admin-payments-summary {
-    grid-template-columns: 1fr;
+@media (max-width: 900px) {
+  .admin-payments-total-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .admin-payment-details {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .admin-payments-summary {
+    grid-template-columns: 1fr;
   }
 
   .admin-payments-section .admin-section-heading {
@@ -225,12 +401,20 @@
   }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 480px) {
+  .admin-payments-total-summary {
+    grid-template-columns: 1fr;
+  }
+
   .admin-payment-details {
     grid-template-columns: 1fr;
   }
 
   .admin-payment-card {
     padding: 16px;
+  }
+
+  .admin-payments-filters > div {
+    width: 100%;
   }
 }

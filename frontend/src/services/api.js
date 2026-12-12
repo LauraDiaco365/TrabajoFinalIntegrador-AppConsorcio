@@ -1,5 +1,7 @@
 ﻿const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api'
 
+
+
 async function request(endpoint, options = {}) {
   const esFormData = options.body instanceof FormData
 
@@ -14,7 +16,14 @@ async function request(endpoint, options = {}) {
   const data = await response.json().catch(() => ({}))
 
   if (!response.ok) {
+    const detalles = data?.error?.details
+
+    const mensajeDetalle = detalles
+      ? Object.values(detalles).flat().join(' ')
+      : ''
+
     const message =
+      mensajeDetalle ||
       data?.error?.message ||
       data?.detail ||
       'No se pudo completar la solicitud.'
@@ -24,6 +33,7 @@ async function request(endpoint, options = {}) {
 
   return data
 }
+
 
 // Inicia sesión utilizando email y contraseña.
 export function iniciarSesion(email, password) {
@@ -232,5 +242,34 @@ export function eliminarUnidad(accessToken, id) {
   return request(`/unidades/${id}/`, {
     method: 'DELETE',
     headers: { Authorization: `Bearer ${accessToken}` },
+  })
+}
+// Gestión de liquidaciones.
+export function crearLiquidacion(accessToken, datos) {
+  return request('/liquidaciones/', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify(datos),
+  })
+}
+
+export function cerrarLiquidacion(accessToken, id) {
+  return request(`/liquidaciones/${id}/cerrar/`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${accessToken}` },
+  })
+}
+// Gestión de gastos del consorcio.
+export function obtenerGastos(accessToken) {
+  return request('/gastos/', {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  })
+}
+
+export function crearGasto(accessToken, datos) {
+  return request('/gastos/', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify(datos),
   })
 }

@@ -1,84 +1,53 @@
 # Especificación de API REST - Sistema de Gestión de Consorcios
 
 **Módulo:** Documentación Técnica de Backend  
-**Formato de Intercambio:** `application/json`  
-**Autenticación:** JWT (JSON Web Tokens) / Bearer Token  
+**Formato de intercambio:** JSON (`application/json`)
+**Autenticación:** JWT (JSON Web Tokens). Las operaciones protegidas requieren las credenciales de acceso emitidas por el endpoint de autenticación.
 
----
+## 1. Base de la API y autenticación
 
-## 1. Módulo de Autenticación y Usuarios (`/api/v1/auth`)
+La API se publica bajo el prefijo `/api/`. Las rutas se registran en `backend/config/urls.py` mediante un `DefaultRouter` de Django REST Framework. Por lo tanto, las rutas de recursos se organizan por colección y, para las operaciones de detalle, utilizan el identificador del recurso.
 
-| Método | Endpoint | Descripción | Roles Permitidos | Código Respuesta |
-| :--- | :--- | :--- | :---: | :---: |
-| `POST` | `/api/v1/auth/register/` | Registro de nuevo usuario (Admin/Vecino). | Público | `201 Created` / `400` |
-| `POST` | `/api/v1/auth/login/` | Iniciar sesión y obtener Tokens (Access & Refresh). | Público | `200 OK` / `401` |
-| `POST` | `/api/v1/auth/refresh/` | Renovar Token de Acceso expirado. | Público | `200 OK` / `401` |
-| `GET` | `/api/v1/auth/me/` | Obtener el perfil y unidades asignadas del usuario activo. | `ADMIN`, `VECINO` | `200 OK` |
+| Método | Endpoint | Descripción | Acceso |
+|---|---|---|---|
+| `POST` | `/api/token/` | Iniciar sesión y obtener el par de tokens JWT mediante email y contraseña. | Público |
+| `POST` | `/api/token/refresh/` | Renovar el token de acceso. | Público |
+| `GET` | `/api/usuarios/perfil/` | Consultar el perfil del usuario autenticado. | Autenticado |
+| `POST` | `/api/usuarios/registro/` | Registrar un usuario. | Según validaciones del endpoint |
 
----
+## 2. Recursos registrados en el router
 
-## 2. Módulo de Consorcios y Unidades (`/api/v1/consorcios`)
+Los siguientes recursos están registrados en `backend/config/urls.py`. Cada ViewSet expone las operaciones que tenga habilitadas (por ejemplo, listado, creación, consulta de detalle, actualización o eliminación). Los permisos y las validaciones específicas se aplican en cada ViewSet y serializer.
 
-| Método | Endpoint | Descripción | Roles Permitidos | Código Respuesta |
-| :--- | :--- | :--- | :---: | :---: |
-| `GET` | `/api/v1/consorcios/` | Listar consorcios asignados al usuario. | `ADMIN`, `VECINO` | `200 OK` |
-| `POST` | `/api/v1/consorcios/` | Crear un nuevo consorcio. | `ADMIN` | `201 Created` / `400` |
-| `GET` | `/api/v1/consorcios/{id}/` | Detalle de un consorcio. | `ADMIN`, `VECINO` | `200 OK` / `404` |
-| `GET` | `/api/v1/consorcios/{id}/unidades/` | Listar unidades funcionales de un consorcio. | `ADMIN`, `VECINO` | `200 OK` |
-| `POST` | `/api/v1/consorcios/{id}/unidades/` | Alta de unidad funcional con asignación fiscal. | `ADMIN` | `201 Created` / `400` |
+| Recurso | Colección | Responsabilidad |
+|---|---|---|
+| Consorcios | `/api/consorcios/` | Gestión y consulta de consorcios. |
+| Unidades | `/api/unidades/` | Gestión y consulta de unidades funcionales. |
+| Gastos | `/api/gastos/` | Registro y consulta de gastos. |
+| Liquidaciones | `/api/liquidaciones/` | Generación, consulta y cierre de liquidaciones. |
+| Pagos | `/api/pagos/` | Registro, consulta y revisión de pagos. |
+| Usuarios | `/api/usuarios/` | Gestión de usuarios y perfiles. |
+| Mantenimientos | `/api/mantenimientos/` | Registro y seguimiento de mantenimientos. |
+| Reuniones | `/api/reuniones/` | Convocatoria y consulta de reuniones. |
 
----
+## 3. Operaciones y permisos
 
-## 3. Módulo de Gastos y Liquidaciones (`/api/v1/liquidaciones`)
+- **Administrador:** gestiona los recursos de los consorcios que tiene asignados, de acuerdo con los permisos definidos en cada módulo. Puede gestionar usuarios, cargar gastos, generar y cerrar liquidaciones, revisar pagos, registrar mantenimientos y administrar reuniones.
+- **Vecino:** consulta la información correspondiente a sus unidades y consorcios, actualiza su perfil y puede registrar pagos. No puede administrar datos generales ni aprobar pagos.
+- **Autenticación:** los endpoints protegidos requieren un usuario autenticado. La API valida el rol y el alcance de los datos en el backend; no se debe confiar únicamente en las restricciones visuales del frontend.
 
-| Método | Endpoint | Descripción | Roles Permitidos | Código Respuesta |
-| :--- | :--- | :--- | :---: | :---: |
-| `GET` | `/api/v1/consorcios/{id}/liquidaciones/` | Listar liquidaciones del consorcio. | `ADMIN`, `VECINO` | `200 OK` |
-| `POST` | `/api/v1/consorcios/{id}/liquidaciones/` | Abrir nueva liquidación para el periodo. | `ADMIN` | `201 Created` / `400` |
-| `POST` | `/api/v1/liquidaciones/{id}/gastos/` | Registrar gasto (Ordinario/Extraordinario). | `ADMIN` | `201 Created` / `400` |
-| `PATCH` | `/api/v1/liquidaciones/{id}/cerrar/` | Cerrar liquidación y congelar montos. | `ADMIN` | `200 OK` / `400` |
+## 4. Validaciones relevantes
 
----
+- Los porcentajes fiscales de las unidades de un consorcio deben sumar el 100 %.
+- No se permite duplicar una unidad por combinación de consorcio, piso y departamento.
+- No puede existir más de una liquidación por consorcio, mes y año.
+- El cierre de una liquidación consolida los importes y protege los gastos asociados.
+- Los pagos registrados por vecinos quedan pendientes de revisión administrativa.
+- La fecha de inicio de un mantenimiento no puede ser anterior a la fecha de solicitud.
+- Una reunión requiere un resumen para pasar al estado `finalizada`; se admiten reuniones con fechas pasadas.
 
-## 4. Módulo de Pagos y Comprobantes (`/api/v1/pagos`)
+## 5. Respuestas y errores
 
-| Método | Endpoint | Descripción | Roles Permitidos | Código Respuesta |
-| :--- | :--- | :--- | :---: | :---: |
-| `GET` | `/api/v1/liquidaciones/{id}/pagos/` | Listar pagos (Admin ve todos, Vecino solo suyos). | `ADMIN`, `VECINO` | `200 OK` |
-| `POST` | `/api/v1/liquidaciones/{id}/pagos/` | Registrar pago (monto, fecha y comprobante). | `ADMIN`, `VECINO` | `201 Created` / `400` |
-| `PATCH` | `/api/v1/pagos/{id}/confirmar/` | Aprobar/Rechazar un pago registrado. | `ADMIN` | `200 OK` / `400` |
+La API utiliza los códigos HTTP habituales de Django REST Framework. En términos generales, una operación correcta devuelve un código `2xx`; los datos inválidos se informan mediante `400 Bad Request`, la falta de autenticación mediante `401 Unauthorized`, la falta de permisos mediante `403 Forbidden` y un recurso inexistente mediante `404 Not Found`. Los errores de validación incluyen los detalles que el frontend utiliza para mostrar mensajes comprensibles.
 
----
-
-## 5. Módulo de Mantenimiento (`/api/v1/mantenimiento`)
-
-| Método | Endpoint | Descripción | Roles Permitidos | Código Respuesta |
-| :--- | :--- | :--- | :---: | :---: |
-| `GET` | `/api/v1/consorcios/{id}/mantenimiento/` | Listar tareas de mantenimiento edilicio. | `ADMIN`, `VECINO` | `200 OK` |
-| `POST` | `/api/v1/consorcios/{id}/mantenimiento/` | Registrar nueva orden de reparación. | `ADMIN` | `201 Created` / `400` |
-| `PATCH` | `/api/v1/mantenimiento/{id}/` | Actualizar estado (`PENDIENTE`, `EN_PROCESO`, `FINALIZADO`). | `ADMIN` | `200 OK` |
-
----
-
-## 6. Módulo de Reuniones y Asambleas (`/api/v1/reuniones`)
-
-| Método | Endpoint | Descripción | Roles Permitidos | Código Respuesta |
-| :--- | :--- | :--- | :---: | :---: |
-| `GET` | `/api/v1/consorcios/{id}/reuniones/` | Consultar convocatorias a asambleas. | `ADMIN`, `VECINO` | `200 OK` |
-| `POST` | `/api/v1/consorcios/{id}/reuniones/` | Programar nueva convocatoria a asamblea. | `ADMIN` | `201 Created` / `400` |
-| `PATCH` | `/api/v1/reuniones/{id}/` | Actualizar estado o cargar resumen/acta. | `ADMIN` | `200 OK` |
-
----
-
-## 7. Estructura de Respuestas y Manejo de Errores
-
-### Respuesta Exitosa (`200 OK` / `201 Created`)
-```json
-{
-  "status": "success",
-  "data": {
-    "id": 12,
-    "monto": 45000.00,
-    "estado": "CONFIRMADO"
-  }
-}
+> **Nota de mantenimiento:** esta documentación enumera las rutas base confirmadas en `backend/config/urls.py` y los endpoints de autenticación/perfil verificados durante las pruebas. Para documentar acciones particulares de cada ViewSet con su URL exacta, se debe contrastar el método `@action` correspondiente en el código del módulo; no se incluyen rutas anidadas que no están registradas en el router actual.

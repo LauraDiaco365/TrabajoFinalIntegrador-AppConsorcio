@@ -14,11 +14,11 @@ El objetivo del proyecto es desarrollar un sistema funcional que cubra el flujo 
 
 **2. Gestión Económica:** Registro de gastos ordinarios y extraordinarios, generación de liquidaciones mensuales, cálculo automático del prorrateo según el porcentaje fiscal y emisión de estados de cuenta.
 
-**3. Registros de Pago:** Posibilidad de que los vecinos registren sus pagos simulados y el administrador los confirme o valide.
+**3. Registros de Pago:** Posibilidad de que los vecinos registren sus pagos y el administrador los confirme o rechace.
 
-**4. Seguimiento de Mantenimientos:** Registro de trabajos edilicios o reparaciones con un semáforo de seguimiento (`pendiente`, `en_proceso`, `finalizado`) y observaciones del estado de las obras.
+**4. Seguimiento de Mantenimientos:** Registro de trabajos edilicios o reparaciones con estados de seguimiento (`pendiente`, `en_proceso`, `finalizado`) y observaciones.
 
-**5. Convocatoria a Reuniones:** Creación de convocatorias a asambleas o reuniones de consorcio con fecha, hora, lugar o enlace y temario de los puntos a tratar.
+**5. Convocatoria a Reuniones:** Creación de convocatorias a asambleas o reuniones de consorcio con fecha, hora, lugar o enlace y temario. Al finalizar, el administrador puede publicar un resumen o acta.
 
 ---
 
@@ -27,146 +27,168 @@ El objetivo del proyecto es desarrollar un sistema funcional que cubra el flujo 
 Para garantizar la claridad del proyecto y responder punto por punto a las devoluciones de la tutora, documentamos las siguientes decisiones:
 
 ### 📩 Ajustes de la 1.ª Entrega
-* **Ajuste del Stack Tecnológico:** A partir de las observaciones de la primera entrega, simplificamos la arquitectura y dejamos fuera de esta etapa inicial tecnologías complejas como Celery, Redis, almacenamiento en MinIO/S3 y TypeScript. Decidimos enfocarnos en un MVP sólido y funcional basado en **Python 3.12, Django 5.x, Django REST Framework, React 18 y PostgreSQL 16**.
+* **Ajuste del Stack Tecnológico:** A partir de las observaciones de la primera entrega, simplificamos la arquitectura y dejamos fuera de esta etapa inicial tecnologías complejas como Celery, Redis, almacenamiento en MinIO/S3 y TypeScript. Decidimos enfocarnos en un MVP sólido y funcional basado en Django 5.x, Django REST Framework, React y PostgreSQL.
 
 ### 📩 Ajustes de la 2.ª Entrega
-* **Unificación del Alcance:** Definimos este `README.md` como el **único documento de alcance vigente**. Para evitar contradicciones, el borrador inicial (`README_anterior.md`) fue movido a la carpeta `docs/historial/` únicamente como registro histórico del proyecto.
-* **Inclusión de los Módulos (`mantenimientos` y `reunions`):** En respuesta al señalamiento sobre las apps que ya estaban creadas en el repositorio, confirmamos que **ambas se mantienen dentro del alcance del proyecto**. En esta entrega sumamos sus entidades y reglas de negocio al diseño conceptual y al Diagrama ER, pausando el desarrollo de código hasta que la documentación técnica esté aprobada.
-* **Higiene del Repositorio (`.gitignore`):** Agregamos un archivo `.gitignore` para proyectos Django y React, y quitamos del seguimiento de Git la carpeta del entorno virtual (`venv/`), los archivos de base de datos local (`*.sqlite3`) y las carpetas de caché (`__pycache__/`).
-* **Respeto al Proceso de Diseño:** Tomamos en cuenta la indicación de validar el diseño antes de programar, por lo que no avanzaremos con nueva lógica en código (backend o frontend) hasta contar con la aprobación formal de esta entrega.
-### 📩 Ajustes de la 2.ª Entrega (Revision)
-Se completó una refactorización y saneamiento integral del repositorio para cumplir al 100% con las observaciones del equipo docente:
+* **Unificación del Alcance:** Definimos este `README.md` como el documento principal de presentación y alcance vigente. Para evitar contradicciones, el borrador inicial (`README_anterior.md`) fue movido a la carpeta `docs/historial/` únicamente como registro histórico del proyecto.
+* **Inclusión de los Módulos (`mantenimientos` y `reunions`):** Se incorporaron ambas aplicaciones al diseño y posteriormente se completó su desarrollo, integrándolas al funcionamiento del sistema.
+* **Higiene del Repositorio (`.gitignore`):** Agregamos un archivo `.gitignore` para proyectos Django y React, excluyendo los entornos virtuales, archivos de configuración local y carpetas de caché.
+* **Respeto al Proceso de Diseño:** Se tomó en cuenta la indicación de validar el diseño antes de avanzar con la implementación. El desarrollo posterior se realizó tomando como referencia la documentación técnica y las observaciones recibidas.
 
-- **Modelo de Datos Unificado:** Se estableció `docs/diagrama_er.md` como la única fuente oficial de verdad del modelo ER. Se alinearon completamente los atributos, restricciones y tipos de datos entre la documentación, el script DDL (`database/schema.sql`) y los modelos ORM de Django.
-- **Documentación Arquitectónica y API:** Se incorporó en `docs/modulos_y_arquitectura.md` el listado numerado de requerimientos (`RF`/`RNF`), la matriz de permisos por rol (RBAC), los diagramas de flujos/casos de uso clave y el diseño de la API REST.
-- **Reglas de Negocio Consolidadas:** Se formalizaron los criterios de negocio clave, incluyendo el control de coeficientes del 100% por consorcio, el congelamiento de liquidaciones al cambiar a estado cerrada, la política de pagos y la visibilidad por consorcio.
-- **Seguridad e Infraestructura:** Se eliminó la exposición de credenciales mediante `python-decouple` y la plantilla `backend/.env.example`. Se simplificó la pila de servicios y se agregaron las dependencias de testing (`pytest`, `pytest-django`).
-- **Estructura y Limpieza del Repositorio:** Se reestructuró la carpeta `backend/` asegurando la ejecución nativa de `python manage.py`, se corrigieron bloques de formato en el README y se purged del historial de Git todo archivo temporal, caché o entorno local (`venv/`, `node_modules/`, `__pycache__/`, `db.sqlite3`).
+### 📩 Ajustes de la 2.ª Entrega (Revisión)
+Se completó una refactorización y saneamiento integral del repositorio para responder a las observaciones del equipo docente:
 
-## Avances de la 2.ª Entrega: API REST y Modelos Completos
+- **Modelo de Datos Unificado:** Se estableció `docs/diagrama_er.md` como referencia documental del modelo entidad-relación. Se revisó su correspondencia con los modelos ORM de Django y la estructura de datos implementada.
+- **Documentación Arquitectónica y API:** Se incorporó en la documentación el listado de requerimientos (`RF`/`RNF`), la matriz de permisos por rol (RBAC), los diagramas de flujos y el diseño de la API REST.
+- **Reglas de Negocio Consolidadas:** Se documentaron los criterios de negocio, incluyendo el control de porcentajes fiscales, el cierre de liquidaciones, la política de pagos y la visibilidad de información según el consorcio.
+- **Seguridad e Infraestructura:** Se eliminó la exposición de credenciales mediante `python-decouple` y la plantilla `backend/.env.example`. Se incorporaron las dependencias necesarias para las pruebas automatizadas.
+- **Estructura y Limpieza del Repositorio:** Se reorganizó la carpeta `backend/` para permitir la ejecución de `python manage.py` desde su ubicación y se excluyeron del versionado los entornos locales, archivos temporales y cachés.
 
-Se construyó la arquitectura base de la API y se completaron los modelos del siqstema siguiendo el diagrama de entidad-relación (Mermaid):
+### 📩 Ajustes posteriores y etapa final del desarrollo
+Luego de completar la etapa de diseño y recibir las devoluciones correspondientes, se retomó el desarrollo integral de la aplicación. Se avanzó sobre los módulos existentes, se completó la integración entre backend y frontend y se revisaron las reglas de negocio y los permisos de acceso.
 
-* **Enrutador Centralizado:** Se implementó `DefaultRouter` de Django REST Framework en `config/urls.py` para manejar todas las rutas de la API desde un solo lugar, eliminando archivos `urls.py` redundantes.
-* **Módulos Core Expuestos:** Se crearon `ModelSerializers` y `ModelViewSets` para:
-  * `Consorcios` y `Unidades`.
-  * `Economía`: Gastos, Pagos y Liquidaciones (exponiendo la propiedad calculada `monto_total`).
-  * `Usuarios`: Exponiendo datos de forma segura sin revelar contraseñas (`AbstractUser`).
-* **Nuevos Modelos:** Se crearon las tablas de base de datos para `Mantenimiento` (Tickets de reclamos) y `Reunión` (Asambleas), definiendo sus campos, relaciones (`ForeignKey` a Consorcio) y opciones de estado.
-* **Panel de Administración:** Se estandarizó el registro de todos los modelos (`@admin.register`) para habilitar su gestión desde `/admin/`.
+Entre los principales avances se destacan:
+
+- **Integración de los módulos:** Se completaron las funcionalidades de usuarios, consorcios, unidades, economía, mantenimientos y reuniones.
+- **Gestión de usuarios y roles:** Se revisaron los permisos de administradores y vecinos, incluyendo restricciones para evitar cambios de rol indebidos y la desactivación del último administrador.
+- **Gestión económica:** Se completaron los flujos de gastos, liquidaciones y pagos. Se verificó el cálculo de importes, el cierre de liquidaciones y la conservación de los saldos históricos.
+- **Liquidaciones:** Se incorporó en la interfaz la visualización del total estimado mientras la liquidación permanece abierta y del importe definitivo una vez cerrada. El cierre continúa siendo una acción manual del administrador.
+- **Mantenimientos:** Se revisaron las validaciones de fechas y la separación entre el seguimiento operativo de un trabajo y su registro económico como gasto.
+- **Reuniones:** Se completó la gestión de convocatorias, estados y resúmenes. Las reuniones finalizadas o canceladas no permiten continuar modificando su información desde la interfaz.
+- **Validaciones y mensajes:** Se mejoró el tratamiento de errores devueltos por el backend para que el usuario pueda comprender los motivos por los que una operación no se realiza.
+- **Pruebas:** Se ejecutó la suite automatizada del backend mediante `pytest`. Las 69 pruebas finalizaron correctamente, sin errores ni fallos.
 
 ---
+
 ## 🛠️ Stack tecnológico
 
 ### Backend
-- **Python 3.12** — lenguaje principal.
-- **Django 5.x** — framework MVC: ORM, autenticación, panel de administración.
-- **Django REST Framework** — API REST para la comunicación frontend ↔ backend.
-- **SimpleJWT** — autenticación con tokens JWT (sesiones seguras y stateless).
+- **Python 3.13** — lenguaje principal utilizado durante el desarrollo.
+- **Django 5.x** — framework para la lógica del servidor, ORM, autenticación y panel de administración.
+- **Django REST Framework** — API REST para la comunicación entre frontend y backend.
+- **SimpleJWT** — autenticación mediante tokens JWT.
+- **python-decouple** — lectura de variables de entorno y configuración sensible.
 
 ### Frontend
-- **React 18** — interfaz de usuario (SPA).
-- **Vite (Node.js / npm)** — servidor de desarrollo y build del frontend.
-- **CSS tradicional** — estilos propios, sin frameworks, para mantener el desarrollo simple y transparente.
+- **React 19** — interfaz de usuario de tipo SPA.
+- **Vite 8** — servidor de desarrollo y herramienta de construcción del frontend.
+- **Node.js y pnpm** — entorno de ejecución y gestor de paquetes.
+- **CSS tradicional** — estilos propios, sin frameworks de estilos.
 
 ### Base de datos
-- **PostgreSQL 16** — base relacional (port `5432`).
-- **Docker Compose** *(opcional)* — levanta PostgreSQL con un comando sin instalarlo en el sistema.
+- **PostgreSQL 16** — sistema de gestión de base de datos relacional utilizado en el entorno local.
 
 ### Pruebas
-- **Pytest + pytest-django** — tests unitarios del backend (reglas de prorrateo, permisos).
+- **Pytest + pytest-django** — ejecución de pruebas automatizadas del backend.
+- **Django Test Framework** — alternativa de ejecución de pruebas integrada en Django.
 
-### Versionado y deploy
-- **Git + GitHub** — repositorio con historial de cambios.
-- **Render** — deploy del backend y la base de datos en la nube.
+### Versionado y despliegue
+- **Git + GitHub** — repositorio y control de versiones.
+- **Render** — plataforma prevista para el despliegue online del backend y la base de datos. El despliegue de producción queda como tarea pendiente de la etapa final.
 
-> **Criterio de selección:** se priorizó un stack conocido, maduro y de bajo "costo de configuración". Django entrega de fábrica autenticación segura, ORM y panel de administración, lo que permite dedicar el tiempo del proyecto a la lógica de negocio del dominio (prorrateo, liquidaciones, pagos) en lugar de a infraestructura.
+> **Criterio de selección:** se priorizó un stack conocido, maduro y de bajo costo de configuración. Django proporciona ORM, autenticación y panel de administración, lo que permite concentrar el desarrollo en las reglas de negocio del dominio.
 
 ---
+
 ## Documentación del Proyecto
 
-* 📄 **[Requerimientos Funcionales y no funcionales, matriz de permisos por rol y flujos de procesos principales](docs/requerimientos_funcionales.md)**
-* 📐 **[Diagrama ER y Modelo Relacional](docs/diagrama_er.md)**
-* 🗄️ **[Script SQL de la Base de Datos](database/schema.sql)**
-* 📝 **[Registro de Cambios y Decisiones de Diseño](decisiones_de_diseno.md)**
-* 📝 **[Diseño de API REST para el backend](api.md)**
-- 📄 **[Reglas de Negocio Detalladas](./docs/reglas_de_negocio.md)**
+* 📄 **[Requerimientos funcionales y no funcionales](docs/requerimientos_funcionales.md)**
+* 📐 **[Diagrama ER y modelo relacional](docs/diagrama_er.md)**
+* 🗄️ **[Script SQL de referencia](database/schema.sql)**
+* 📝 **[Registro de cambios y decisiones de diseño](docs/decisiones_de_diseno.md)**
+* 📝 **[Diseño de API REST](docs/api.md)**
+* 📄 **[Reglas de negocio detalladas](docs/reglas_de_negocio.md)**
+* 📄 **[Registro de desarrollo](docs/registro_de_desarrollo.md)**
 
 ---
 
 ## 📁 Estructura del Repositorio
 
-El proyecto mantiene una organización modular dividiendo la documentación técnica, los scripts relacionales de la base de datos, el backend con Django y la interfaz de usuario con React:
+El proyecto mantiene una organización modular que separa la documentación técnica, los recursos de base de datos, el backend con Django y la interfaz de usuario con React:
 
 ```text
 TrabajoFinalIntegrador-AppConsorcio/
-├── assets/                            # Recursos estáticos (logos, capturas de pantalla, esquemas)
+├── assets/                            # Recursos estáticos
 ├── backend/                           # Proyecto Backend Django
-│   ├── config/                        # Configuración global de Django (settings.py, urls.py, wsgi.py)
-│   ├── consorcios/                    # App: Gestión de consorcios y catastro de unidades
-│   ├── economia/                      # App: Gastos, liquidaciones, expensas y pagos
-│   ├── mantenimientos/                # App: Seguimiento de obras y reparaciones edilicias
-│   ├── reunions/                      # App: Convocatorias a asambleas y resúmenes/actas
-│   ├── usuarios/                      # App: Autenticación, perfiles y roles (RBAC)
-│   └── manage.py                      # Script ejecutable de Django (ubicado en la raíz de backend)
-├── database/                          # Definición física de la base de datos PostgreSQL
-│   └── schema.sql                     # Script DDL/DML con tablas, constraints y claves foráneas
-├── docs/                              # Documentación técnica y académica del proyecto
-│   ├── requerimientos_funcionales.md  # RF, RNF, Matriz RBAC y Casos de Uso (CU-00 a CU-04)
-│   ├── reglas_de_negocio.md           # Invariantes (100% fiscal), fórmulas de prorrateo y restricciones
-│   ├── api.md                         # Especificación de la API REST (Endpoints, JSONs, JWT)
-│   ├── decisiones_de_diseno.md        # Justificaciones arquitectónicas, changelog y notas de cátedra
-│   ├── diagrama_er.md                 # Diagrama Entidad-Relación y diccionario de datos
-│   └── historial/                     # Registro histórico de versiones previas
-│       └── README_anterior.md
-├── frontend/                          # Proyecto React + Vite (Interfaz de usuario)
-├── .gitignore                         # Archivos excluidos del versionado (venv, db.sqlite3, .env)
-├── README.md                          # Documentación principal y portal del repositorio
-└── requirements.txt                   # Dependencias de Python para el backend
-
-/* Archivos locales de desarrollo (excluidos por .gitignore): */
-├── venv/                              # Entorno virtual local de Python (no se sube a Git)
-└── db.sqlite3                         # Base de datos SQLite local para pruebas rápidas (no se sube a Git)
+│   ├── config/                        # Configuración global de Django
+│   ├── consorcios/                    # Gestión de consorcios y unidades
+│   ├── economia/                      # Gastos, liquidaciones y pagos
+│   ├── mantenimientos/                # Seguimiento de trabajos y reparaciones
+│   ├── reunions/                      # Reuniones y resúmenes/actas
+│   ├── usuarios/                      # Autenticación, perfiles y roles
+│   ├── .env.example                   # Plantilla de variables de entorno
+│   └── manage.py                      # Script ejecutable de Django
+├── database/
+│   └── schema.sql                     # Script SQL de referencia del diseño
+├── docs/                              # Documentación técnica y académica
+│   ├── requerimientos_funcionales.md
+│   ├── reglas_de_negocio.md
+│   ├── api.md
+│   ├── decisiones_de_diseno.md
+│   ├── registro_de_desarrollo.md
+│   ├── diagrama_er.md
+│   └── historial/
+├── frontend/                          # Aplicación React + Vite
+│   ├── src/
+│   ├── package.json
+│   └── pnpm-lock.yaml
+├── .gitignore
+├── README.md
+└── requirements.txt                   # Dependencias Python del backend
 ```
-> **Nota sobre la simplificación de infraestructura:**  
-> A partir de las observaciones de la cátedra para prevenir la sobre-ingeniería (*scope creep*), **se eliminó la configuración de `docker-compose.yml`**. El entorno de desarrollo opera de forma nativa con entornos virtuales de Python (`venv`) y PostgreSQL local, mientras que el despliegue en producción se realiza mediante la plataforma PaaS **Render**, que aprovisiona el runtime de Python y PostgreSQL de manera directa.
+
+> **Nota sobre la infraestructura:** el entorno de desarrollo se ejecuta de forma nativa con un entorno virtual de Python, PostgreSQL local y Vite. No se utiliza Docker Compose. Para la publicación online se prevé utilizar Render.
+
 ---
 
 ## 🗄️ Diseño de la base de datos
 
-Para evitar inconsistencias y mantener una única fuente de verdad en el proyecto, el diseño completo de la base de datos se encuentra centralizado y documentado en:
+Para evitar inconsistencias y mantener una referencia documental del diseño, el modelo de datos se encuentra explicado en:
 
-👉 **[Ver Diagrama ER y Especificación Oficial de la Base de Datos](docs/diagrama_er.md)**
+👉 **[Ver Diagrama ER y especificación de la base de datos](docs/diagrama_er.md)**
+
+El archivo `database/schema.sql` se conserva como referencia del diseño relacional. **No es necesario ejecutarlo para crear o actualizar la base de datos del proyecto.**
+
+La creación y actualización efectiva de las tablas se realiza mediante las migraciones de Django, que se generan a partir de los modelos y se aplican con:
+
+```bash
+python manage.py makemigrations
+python manage.py migrate
+```
+
+En una instalación normal del proyecto, las migraciones existentes se aplican con `python manage.py migrate`. El comando `makemigrations` se utiliza cuando se modifican los modelos y es necesario generar nuevas migraciones.
 
 ### Resumen de Entidades Principales
 
-* **Usuario (`usuarios_usuario`):** Cuentas de usuarios del sistema con roles definidos (`administrador`, `vecino`, etc.).
-* **Consorcio (`consorcios_consorcio`):** Datos del consorcio/edificio. Vinculado a su Administrador responsable (`administrador_id`).
-* **Unidad (`consorcios_unidad`):** Departamentos o unidades funcionales. Identificadas por `piso` y `departamento` (`UNIQUE (consorcio_id, piso, departamento)`) y vinculadas a su `propietario_id`.
-* **Gasto (`economia_gasto`):** Gastos registrados por el consorcio, clasificados por tipo (`ordinario`/`extraordinario`).
-* **Liquidación (`economia_liquidacion`):** Periodos de liquidación de expensas (mes/año) con estado (`abierta`/`cerrada`) El monto total se calcula dinámicamente durante el periodo abierto y se congela al momento del cierre para preservar los saldos históricos.
-* **Pago (`economia_pago`):** Registro de pagos efectuados por las unidades, con estado de confirmación (`pendiente`/`confirmado`).
-* **Mantenimiento (`mantenimiento_mantenimiento`):** Novedades, reclamos o trabajos de mantenimiento con sus fechas y observaciones.
-* **Reunión (`reuniones_reunion`):** Asambleas o reuniones de consorcio con su temario, enlace/lugar y estado.
+* **Usuario (`usuarios_usuario`):** cuentas de usuarios del sistema con roles definidos (`administrador`, `vecino`).
+* **Consorcio (`consorcios_consorcio`):** datos del consorcio o edificio, vinculado a su administrador responsable.
+* **Unidad (`consorcios_unidad`):** departamentos o unidades funcionales, vinculadas a un consorcio y a su propietario, con porcentaje fiscal.
+* **Gasto (`economia_gasto`):** gastos registrados por el consorcio, clasificados por tipo.
+* **Liquidación (`economia_liquidacion`):** períodos de liquidación de expensas con estado abierta o cerrada. El total se calcula durante el período abierto y queda definido al cerrar la liquidación.
+* **Pago (`economia_pago`):** registro de pagos efectuados por los vecinos, con su estado de aprobación.
+* **Mantenimiento:** trabajos, reclamos o tareas de mantenimiento con fechas, estados y observaciones.
+* **Reunión:** asambleas o reuniones de consorcio con temario, lugar o enlace, estado y resumen.
+
+---
 
 ## 📋 Reglas de Negocio Principales
 
-- **Consorcio y Unidades:** Un Administrador gestiona uno o más consorcios. Cada consorcio agrupa sus unidades funcionales (departamentos, cocheras, locales), las cuales se vinculan a un vecino propietario.
-  - **Invariante Fiscal (100%):** La suma acumulada del `porcentaje_fiscal` de todas las unidades debe dar exactamente **100.00%**. El backend exige este balance para permitir el cierre de liquidaciones.
-  - **Unicidad Territorial:** Se restringe por BD la duplicación de `(consorcio_id, piso, departamento)`.
-  - **Multi-unidad y Selección Propiedad Activa:** Un vecino puede poseer varias unidades (incluso en diferentes consorcios) y selecciona en sesión sobre cuál operar.
+- **Consorcio y Unidades:** un administrador gestiona uno o más consorcios. Cada consorcio agrupa sus unidades funcionales, que se vinculan a sus propietarios.
+  - **Invariante Fiscal (100%):** la suma de los porcentajes fiscales de todas las unidades de un consorcio debe ser exactamente 100%. El backend valida este requisito para permitir el cierre de liquidaciones.
+  - **Unicidad Territorial:** no se permite duplicar la combinación de consorcio, piso y departamento.
+  - **Multi-unidad:** un vecino puede tener varias unidades, incluso en diferentes consorcios.
 
 - **Gestión Económica y Liquidaciones:**
-  - **Restricción de Liquidación Única:** Restricción por BD de `UNIQUE (consorcio_id, mes, año)`.
-  - **Cierre e Inmutabilidad:** Al pasar a estado `CERRADA`, el `monto_total` y los gastos cargados se congelan para garantizar la inmutabilidad histórica del cálculo de expensas.
+  - **Restricción de Liquidación Única:** no se permite crear más de una liquidación para el mismo consorcio y período (mes/año).
+  - **Cierre e Inmutabilidad:** una vez cerrada, la liquidación conserva su importe definitivo y los gastos asociados no pueden modificarse como si el período siguiera abierto.
 
 - **Pagos y Saldos:**
-  - **Flujo de Aprobación:** Los pagos registrados nacen en estado `PENDIENTE` y requieren verificación del Administrador para cambiar a `CONFIRMADO`.
-  - **Pagos Parciales:** La relación 1:N entre liquidación/unidad y pagos admite entregas en cuotas, calculando el saldo pendiente dinámicamente: $\text{Monto Expensa} - \sum \text{Pagos Confirmados}$.
+  - **Flujo de Aprobación:** los pagos registrados quedan pendientes y requieren la revisión del administrador para ser confirmados o rechazados.
+  - **Pagos Parciales:** se admiten pagos en cuotas y el saldo se calcula considerando los pagos confirmados.
 
-- **Mantenimiento y Asambleas:**
-  - **Seguimiento Read-Only:** El vecino consulta el avance de obras y reparaciones en modo solo lectura.
-  - **Convocatoria y Resumen de Asambleas:** El Administrador gestiona el ciclo de vida de las reuniones (`PENDIENTE`, `FINALIZADA`, `CANCELADA`) y publica la síntesis o acta de lo tratado al concluir.
+- **Mantenimiento y Reuniones:**
+  - **Seguimiento de Mantenimientos:** el vecino puede consultar el avance de los trabajos; la gestión corresponde al administrador.
+  - **Convocatoria y Resumen de Reuniones:** el administrador gestiona las reuniones y publica el resumen o acta al finalizarlas. Las reuniones canceladas o finalizadas no continúan en edición desde la interfaz.
 
 ---
 
@@ -174,11 +196,11 @@ Para evitar inconsistencias y mantener una única fuente de verdad en el proyect
 
 | Módulo (app Django) | Responsabilidad | Estado actual |
 |---|---|---|
-| `usuarios` | Login, registro y gestión de roles (Administrador / Vecino) | Diseñado / Código inicial validado |
-| `consorcios` | Alta de consorcios, registro de unidades y porcentaje fiscal | Diseñado / Código inicial validado |
-| `economia` | Gastos, liquidaciones mensuales, cálculo de prorrateo y pagos simulados | Diseñado / Código inicial validado |
-| `mantenimientos` | Registro de tareas edilicias, observaciones y semáforo de seguimiento | Diseñado (Pausado de codificación) |
-| `reunions` | Convocatoria a reuniones de consorcio, asignación de temario y canal | Diseñado (Pausado de codificación) |
+| `usuarios` | Login, registro, perfiles y gestión de roles | Implementado y probado |
+| `consorcios` | Alta de consorcios, unidades y porcentajes fiscales | Implementado y probado |
+| `economia` | Gastos, liquidaciones, prorrateo y pagos | Implementado y probado |
+| `mantenimientos` | Registro y seguimiento de trabajos edilicios | Implementado y probado |
+| `reunions` | Convocatorias, estados y resúmenes de reuniones | Implementado y probado |
 
 ---
 
@@ -186,12 +208,13 @@ Para evitar inconsistencias y mantener una única fuente de verdad en el proyect
 
 | Etapa | Contenido | Estado |
 |---|---|---|
-| **1. Diseño y Base** | Stack, modelo ER (5 apps), arquitectura, `.gitignore` y documentación técnica | 🔵 En curso |
-| **2. Backend API** | Endpoints REST, JWT, CRUD de consorcios, unidades y gastos | ⬜ |
-| **3. Lógica Económica** | Liquidaciones, prorrateo verificado y registro de pagos simulados | ⬜ |
-| **4. Mantenimientos y Reuniones** | Endpoints para estados de mantenimientos y convocatorias | ⬜ |
-| **5. Frontend React** | Interfaz para administradores y vecinos (paneles, estados de cuenta, mantenimientos) | ⬜ |
-| **6. Integración y Deploy** | Pruebas de integración, correcciones, deploy en Render y presentación final | ⬜ |
+| **1. Diseño y documentación** | Stack, modelo ER, arquitectura, requerimientos y reglas de negocio | ✅ Completada |
+| **2. Backend API** | Endpoints REST, JWT, modelos, servicios y permisos | ✅ Completada |
+| **3. Lógica económica** | Gastos, liquidaciones, prorrateo y pagos | ✅ Completada |
+| **4. Mantenimientos y reuniones** | Gestión de estados, observaciones y resúmenes | ✅ Completada |
+| **5. Frontend React** | Interfaz para administradores y vecinos e integración con la API | ✅ Completada |
+| **6. Integración y pruebas** | Verificación funcional y pruebas automatizadas | ✅ Completada: 69 tests aprobados |
+| **7. Despliegue y presentación final** | Publicación en Render, verificación online y preparación de entrega | ⬜ Pendiente |
 
 ---
 
@@ -199,106 +222,216 @@ Para evitar inconsistencias y mantener una única fuente de verdad en el proyect
 
 Las siguientes funcionalidades quedan identificadas como evolución de la plataforma para versiones posteriores:
 
-* **Mantenimientos avanzados:** Adjuntos de fotos y módulo de comentarios de seguimiento por obra.
-* **Asambleas y Actas:** Integración de reuniones virtuales, generación y firma de actas digitalizadas, y sistema de votaciones en línea.
-* **Gestión Financiera Avanzada:** Elaboración de presupuestos, categorización por rubros de gastos, cálculo de prorrateo diferenciado por grupos (coeficientes A/B/C) e intereses moratorios automáticos.
-* **Notificaciones y Automatización:** Envío de avisos automáticos por correo/WhatsApp mediante **Celery + Redis**.
-* **Infraestructura y Servicios:** Almacenamiento de archivos y comprobantes en **MinIO / Amazon S3** e integración con pasarelas de **pagos reales**.
+* **Mantenimientos avanzados:** adjuntos de fotos y módulo de comentarios de seguimiento por obra.
+* **Asambleas y Actas:** integración de reuniones virtuales, generación y firma de actas digitalizadas y sistema de votaciones en línea.
+* **Gestión Financiera Avanzada:** elaboración de presupuestos, categorización por rubros de gastos, cálculo de prorrateo diferenciado e intereses moratorios automáticos.
+* **Notificaciones y Automatización:** envío de avisos automáticos por correo o WhatsApp mediante Celery + Redis.
+* **Infraestructura y Servicios:** almacenamiento externo de archivos y comprobantes e integración con pasarelas de pagos reales.
 
 ---
 
-## 🧪 Verificación del Diseño y Pruebas Iniciales
+## 🧪 Verificación y Pruebas
 
-> ⚠️ **Nota sobre el alcance de desarrollo:** Siguiendo las indicaciones de las entregas académicas, el código existente en el repositorio se utilizó únicamente como una **prueba de concepto para validar la viabilidad del diseño de datos** (especialmente el cálculo dinámico del prorrateo). El desarrollo formal de nuevos endpoints, la codificación de las apps `mantenimientos` y `reunions`, y el frontend en React se encuentran en pausa hasta la validación de esta documentación.
+Se realizaron verificaciones manuales de los distintos módulos desde la interfaz y mediante las herramientas de desarrollo, además de pruebas automatizadas del backend.
 
-### 🚀 Guía de Instalación y Ejecución Local
+### Resultado de la última ejecución de la suite automatizada
 
-#### Prerrequisitos
-- **Python 3.12+**
-- **Node.js 18+** y **npm** (requeridos para el motor de ejecución de React y Vite).
-- **PostgreSQL 16** corriendo en local (puerto `5432`) con la base de datos `consorcio_db` creada.
+```text
+Found 69 test(s).
+Creating test database for alias 'default'...
+System check identified no issues (0 silenced).
+.....................................................................
+----------------------------------------------------------------------
+Ran 69 tests in 45.979s
 
----
-
-```bash
-# 1. Clonar el repositorio y acceder al proyecto
-git clone [https://github.com/LauraDiaco365/TrabajoFinalIntegrador-AppConsorcio.git](https://github.com/LauraDiaco365/TrabajoFinalIntegrador-AppConsorcio.git)
-cd TrabajoFinalIntegrador-AppConsorcio
-
-# 2. Configurar e iniciar el Backend (Django + PostgreSQL)
-cd backend
-
-# Crear y activar el entorno virtual
-python -m venv venv
-venv\Scripts\activate          # En Windows
-# source venv/bin/activate     # En Linux/Mac
-
-# Instalar dependencias de Python (Django 5, DRF, SimpleJWT, Pytest, psycopg)
-pip install -r requirements.txt
-
-# Crear el archivo .env a partir de la plantilla
-cp .env.example .env     # En Linux/Mac
-# copy .env.example .env # En Windows (CMD/PowerShell)
-
-# Aplicar migraciones en PostgreSQL local y crear el superusuario administrador
-python manage.py migrate
-python manage.py createsuperuser
-
-# (Opcional) Ejecutar la suite de pruebas unitarias. Verifica que las reglas de negocio (prorrateo 100%, inmutabilidad, RBAC) pasen correctamente
-pytest
-
-# Levantar el servidor de desarrollo de la API REST (http://localhost:8000)
-python manage.py runserver
-
-# 3. Configurar e iniciar el Frontend (React 18 + Vite) — En otra terminal. El cliente Web quedará disponible en http://localhost:5173/
-cd ../frontend
-npm install
-npm run dev
+OK
+Destroying test database for alias 'default'...
 ```
 
-## Demo en el panel de administración
+**Resultado:** las 69 pruebas finalizaron correctamente. No se registraron fallos y Django no detectó problemas en la verificación del sistema.
 
-Después de levantar el servidor (`python manage.py runserver`), entrar a:
+Las pruebas cubren distintos comportamientos del sistema, entre ellos permisos por rol, acceso a consorcios y unidades, validaciones de usuarios, reglas económicas, liquidaciones, pagos, mantenimientos y reuniones.
 
-`http://127.0.0.1:8000/admin`
+### Cómo ejecutar las pruebas
 
-### Pasos de la demo
-1. Iniciar sesión con el superusuario creado.
-2. Crear **usuario vecino** de prueba
-3. Cargar un **Consorcio** de prueba 
-3. Agregar **2 Unidades** dentro de ese consorcio creado con porcentajes fiscales que sumen 100%, por ejemplo, 50% y 50% (las unidades pueden estar asignadas al mismo vecino de prueba)
-4. Registrar **1 Gasto** (ejemplo: Luz $10.000) de tipo `ordinario`.
-5. Crear la **Liquidación** del mes correspondiente.
+Desde la carpeta `backend`, con el entorno virtual activado y las dependencias instaladas:
 
-### Resultado esperado
-En el panel de administración y detalle de la liquidación:
-- Mientras la liquidación está `abierta`, el importe por unidad se calcula dinámicamente según el porcentaje fiscal (ejemplo: `1A: $5.000,00`, `1B: $5.000,00`).
-- Al pasar la liquidación a estado `cerrada`, el **monto_total** ($10.000,00) y los gastos quedan congelados en la base de datos, asegurando la inmutabilidad de los saldos históricos.
+```bash
+pytest
+```
 
-Esto confirma que la lógica de prorrateo y la regla de cierre funcionan correctamente tanto en los tests como en la interfaz del admin.
+También se puede utilizar el ejecutor de pruebas integrado en Django:
 
+```bash
+python manage.py test
+```
 
-## 🧪 Tests de la app *economia*
+Para ejecutar las pruebas de una aplicación específica, por ejemplo:
 
-El archivo `tests.py` de la app **economia** comprueba que el cálculo del prorrateo funciona correctamente.  
-Ejemplo: un gasto de $10.000 se reparte 50/50 entre dos unidades, resultando $5.000 para cada una y validando la restricción del 100% en porcentajes fiscales.
+```bash
+pytest economia
+```
 
-### Cómo ejecutarlo
-Desde la carpeta donde está `manage.py`:
+o:
 
 ```bash
 python manage.py test economia
 ```
 
+---
+
+## 🚀 Guía de Instalación y Ejecución Local
+
+### Prerrequisitos
+
+- **Python 3.13** o una versión compatible con las dependencias del proyecto.
+- **Node.js** y **pnpm**.
+- **PostgreSQL 16** instalado y funcionando localmente.
+- Una base de datos PostgreSQL creada para el proyecto.
+
+### 1. Clonar el repositorio
+
+```bash
+git clone https://github.com/LauraDiaco365/TrabajoFinalIntegrador-AppConsorcio.git
+cd TrabajoFinalIntegrador-AppConsorcio
+```
+
+### 2. Configurar e iniciar el Backend
+
+Desde la carpeta raíz del proyecto:
+
+```bash
+cd backend
+```
+
+Crear y activar el entorno virtual:
+
+```powershell
+python -m venv venv
+venv\Scripts\Activate.ps1
+```
+
+En Linux o Mac:
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+```
+
+Instalar las dependencias. El archivo `requirements.txt` se encuentra en la raíz del repositorio:
+
+```bash
+pip install -r ..\requirements.txt
+```
+
+En Linux o Mac:
+
+```bash
+pip install -r ../requirements.txt
+```
+
+Crear el archivo `.env` a partir de la plantilla:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Completar las variables del archivo `.env` con los datos de la base de datos PostgreSQL local. La plantilla incluye las variables necesarias para la configuración, como `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` y `CORS_ALLOWED_ORIGINS`.
+
+Aplicar las migraciones:
+
+```bash
+python manage.py migrate
+```
+
+Crear el usuario administrador inicial:
+
+```bash
+python manage.py createsuperuser
+```
+
+**Importante:** el usuario superusuario de Django y el rol funcional del sistema son conceptos distintos. Si se crea un superusuario desde el comando anterior, se debe verificar que su campo `rol` tenga el valor `administrador` para que pueda acceder a las funciones administrativas de la aplicación.
+
+Para iniciar el servidor:
+
+```bash
+python manage.py runserver
+```
+
+La API quedará disponible en:
+
+`http://127.0.0.1:8000/`
+
+El panel de administración de Django estará en:
+
+`http://127.0.0.1:8000/admin/`
+
+### 3. Configurar e iniciar el Frontend
+
+Abrir otra terminal y acceder a la carpeta del frontend:
+
+```bash
+cd frontend
+```
+
+Instalar las dependencias:
+
+```bash
+npm install
+```
+
+Iniciar el servidor de desarrollo:
+
+```bash
+npm run dev
+```
+
+La aplicación quedará disponible en:
+
+`http://localhost:5173/`
+
+El frontend utiliza la variable `VITE_API_URL` para determinar la dirección de la API. Si no se define, utiliza la dirección local configurada como alternativa en el código.
+---
+
+## Demo en el panel de administración
+
+Después de levantar el servidor (`python manage.py runserver`), ingresar a:
+
+`http://127.0.0.1:8000/admin/`
+
+### Pasos de la demo
+
+1. Iniciar sesión con un superusuario cuyo rol funcional sea administrador.
+2. Crear un usuario vecino de prueba.
+3. Cargar un consorcio.
+4. Agregar dos unidades dentro del consorcio, con porcentajes fiscales que sumen 100%, por ejemplo, 50% y 50%.
+5. Registrar un gasto ordinario.
+6. Crear la liquidación del período correspondiente.
+7. Verificar el importe estimado y luego realizar el cierre manual de la liquidación.
+8. Ingresar con el usuario vecino para comprobar la información y las operaciones disponibles según su rol.
+
+### Resultado esperado
+
+- Mientras la liquidación está abierta, se muestra el total estimado de los gastos correspondientes al período.
+- Al cerrar la liquidación, se guarda el importe definitivo y se conserva el estado histórico.
+- El vecino puede consultar la información que corresponde a sus unidades y registrar sus pagos.
+- El administrador puede gestionar los módulos y validar las operaciones que requieren autorización.
+
+---
 
 ## 📌 Estado actual
 
-- ✅ **Stack tecnológico** redefinido y ajustado al alcance del MVP.
-- ✅ **Esquema relacional (Diagrama ER)** diseñado e integrado para las 5 apps (usuarios, consorcios, economia, mantenimientos, reunions).
-- ✅ **Modelos conceptuales y reglas de negocio** documentados detalladamente
-- ✅**Higiene del repositorio**: Archivo .gitignore configurado y desacople de entornos virtuales y bases de datos locales.
-- ⬜ **Desarrollo de API REST con Django REST Framework y JWT** (Pausado hasta aprobación).
-- ⬜ **Desarrollo del Frontend en React + Vite** (Pausado hasta aprobación).
-- ⬜ **Pruebas de integración final y Deploy en producción** (Pausado hasta aprobación)
+- ✅ **Stack tecnológico:** definido e implementado.
+- ✅ **Modelo de datos:** documentado y reflejado en los modelos de Django.
+- ✅ **Backend:** API REST, autenticación JWT, permisos y reglas de negocio implementados.
+- ✅ **Frontend:** interfaz React integrada con el backend.
+- ✅ **Usuarios y roles:** registro, perfiles y restricciones de acceso verificadas.
+- ✅ **Economía:** gastos, liquidaciones, prorrateo y pagos implementados.
+- ✅ **Mantenimientos y reuniones:** funcionalidades implementadas y verificadas.
+- ✅ **Pruebas automatizadas:** 69 pruebas aprobadas.
+- ⬜ **Despliegue en Render:** pendiente de configuración y verificación online.
+- ⬜ **Presentación final:** pendiente de completar los materiales de entrega correspondientes.
+
+El proyecto se encuentra funcional en el entorno local. La siguiente etapa consiste en preparar y verificar el despliegue online en Render y completar los materiales finales de presentación.
 
 

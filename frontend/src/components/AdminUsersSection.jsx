@@ -290,7 +290,10 @@ function AdminUsersSection() {
                   Rol
                   <select
                     value={item.rol}
-                    disabled={procesando === item.id}
+                    disabled={
+                      procesando === item.id ||
+                      item.id === usuarioActual?.id
+}
                     onChange={(e) => cambiarDatos(item.id, { rol: e.target.value })}
                   >
                     <option value="vecino">Vecino</option>

@@ -1,5 +1,12 @@
-﻿import { useCallback, useEffect, useMemo, useState } from 'react'
-import { obtenerPagos, obtenerLiquidaciones, registrarPago } from '../services/api'
+﻿
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import {
+  obtenerPagos,
+  obtenerLiquidaciones,
+  obtenerUnidades,
+  obtenerConsorcios,
+  registrarPago,
+} from '../services/api'
 import { useAuth } from '../context/AuthContext'
 import './PaymentSection.css'
 
@@ -9,10 +16,25 @@ function obtenerLista(data) {
   return []
 }
 
-function obtenerIdUnidad(detalle) {
-  return typeof detalle.unidad === 'object'
-    ? detalle.unidad?.id
-    : detalle.unidad
+function obtenerId(valor) {
+  return typeof valor === 'object' ? valor?.id : valor
+}
+
+function formatoImporte(valor) {
+  return new Intl.NumberFormat('es-AR', {
+    style: 'currency',
+    currency: 'ARS',
+  }).format(Number(valor || 0))
+}
+
+function formatoEstado(estado) {
+  const nombres = {
+    pendiente: 'Pendiente',
+    confirmado: 'Confirmado',
+    rechazado: 'Rechazado',
+  }
+
+  return nombres[String(estado || '').toLowerCase()] || estado
 }
 
 function PaymentSection() {
@@ -20,6 +42,8 @@ function PaymentSection() {
 
   const [pagos, setPagos] = useState([])
   const [liquidaciones, setLiquidaciones] = useState([])
+  const [unidades, setUnidades] = useState([])
+  const [consorcios, setConsorcios] = useState([])
   const [liquidacionSeleccionada, setLiquidacionSeleccionada] = useState('')
   const [unidadSeleccionada, setUnidadSeleccionada] = useState('')
   const [monto, setMonto] = useState('')
@@ -36,15 +60,24 @@ function PaymentSection() {
     setError('')
 
     try {
-      const [pagosData, liquidacionesData] = await Promise.all([
+      const [
+        pagosData,
+        liquidacionesData,
+        unidadesData,
+        consorciosData,
+      ] = await Promise.all([
         obtenerPagos(accessToken),
         obtenerLiquidaciones(accessToken),
+        obtenerUnidades(accessToken),
+        obtenerConsorcios(accessToken),
       ])
 
       setPagos(obtenerLista(pagosData))
       setLiquidaciones(obtenerLista(liquidacionesData))
+      setUnidades(obtenerLista(unidadesData))
+      setConsorcios(obtenerLista(consorciosData))
     } catch (err) {
-      setError(err.message || 'No se pudieron cargar los pagos.')
+      setError(err.message || 'No se pudo cargar la información de pagos.')
     } finally {
       setCargando(false)
     }
@@ -54,27 +87,74 @@ function PaymentSection() {
     cargarDatos()
   }, [cargarDatos])
 
+  const unidadesPorId = useMemo(
+    () => new Map(unidades.map((unidad) => [String(unidad.id), unidad])),
+    [unidades],
+  )
+
+  const consorciosPorId = useMemo(
+    () => new Map(consorcios.map((consorcio) => [String(consorcio.id), consorcio])),
+    [consorcios],
+  )
+
   const opcionesLiquidacion = useMemo(() => {
     return liquidaciones.flatMap((liquidacion) => {
       const estado = String(liquidacion.estado || '').toLowerCase()
 
       if (estado !== 'cerrada' && estado !== 'cerrado') return []
 
-      return (liquidacion.detalles || []).map((detalle) => ({
-        liquidacionId: liquidacion.id,
-        unidadId: obtenerIdUnidad(detalle),
-        periodo: `${liquidacion.mes}/${liquidacion.anio}`,
-        departamento:
-          detalle.unidad?.departamento ||
-          detalle.unidad?.numero ||
-          `Unidad ${obtenerIdUnidad(detalle)}`,
-      })).filter((opcion) => opcion.unidadId != null)
+      return (liquidacion.detalles || []).map((detalle) => {
+        const unidadId = obtenerId(detalle.unidad)
+        const unidad = unidadesPorId.get(String(unidadId))
+
+        return {
+          liquidacionId: liquidacion.id,
+          unidadId,
+          periodo: `${liquidacion.mes}/${liquidacion.anio}`,
+          departamento: unidad
+            ? `Piso ${unidad.piso} · Departamento ${unidad.departamento}`
+            : `Unidad ${unidadId}`,
+        }
+      }).filter((opcion) => opcion.unidadId != null)
     })
-  }, [liquidaciones])
+  }, [liquidaciones, unidadesPorId])
 
   const opcionesUnidades = opcionesLiquidacion.filter(
     (opcion) => String(opcion.liquidacionId) === String(liquidacionSeleccionada),
   )
+
+  const filasLiquidaciones = useMemo(() => {
+    return liquidaciones.flatMap((liquidacion) => {
+      const estado = String(liquidacion.estado || '').toLowerCase()
+
+      if (estado !== 'cerrada' && estado !== 'cerrado') return []
+
+      const consorcioId = obtenerId(liquidacion.consorcio)
+      const consorcio = consorciosPorId.get(String(consorcioId))
+
+      return (liquidacion.detalles || []).map((detalle) => {
+        const unidadId = obtenerId(detalle.unidad)
+        const unidad = unidadesPorId.get(String(unidadId))
+
+        return {
+          id: `${liquidacion.id}-${unidadId}`,
+          periodo: `${String(liquidacion.mes).padStart(2, '0')}/${liquidacion.anio}`,
+          consorcio: consorcio?.nombre || `Consorcio ${consorcioId}`,
+          unidad: unidad
+            ? `Piso ${unidad.piso} · Departamento ${unidad.departamento}`
+            : `Unidad ${unidadId}`,
+          total: detalle.total_a_pagar,
+          pagado: detalle.monto_pagado,
+          pendiente: detalle.saldo_pendiente,
+          credito: detalle.credito_restante,
+        }
+      })
+    }).sort((a, b) => {
+      const [mesA, anioA] = a.periodo.split('/').map(Number)
+      const [mesB, anioB] = b.periodo.split('/').map(Number)
+      return anioB - anioA || mesB - mesA
+    })
+  }, [liquidaciones, unidadesPorId, consorciosPorId])
 
   async function manejarEnvio(event) {
     event.preventDefault()
@@ -118,23 +198,6 @@ function PaymentSection() {
     }
   }
 
-  function formatoImporte(valor) {
-    return new Intl.NumberFormat('es-AR', {
-      style: 'currency',
-      currency: 'ARS',
-    }).format(Number(valor || 0))
-  }
-
-  function formatoEstado(estado) {
-    const nombres = {
-      pendiente: 'Pendiente',
-      confirmado: 'Confirmado',
-      rechazado: 'Rechazado',
-    }
-
-    return nombres[String(estado || '').toLowerCase()] || estado
-  }
-
   if (cargando) {
     return <section className="payment-section"><p>Cargando tus pagos...</p></section>
   }
@@ -145,7 +208,7 @@ function PaymentSection() {
         <div>
           <span className="payment-eyebrow">ECONOMÍA</span>
           <h2>Mis pagos</h2>
-          <p>Consultá tus pagos y registrá nuevas transferencias.</p>
+          <p>Consultá tus saldos y registrá nuevas transferencias.</p>
         </div>
         <button type="button" className="payment-refresh" onClick={cargarDatos}>
           Actualizar
@@ -154,6 +217,60 @@ function PaymentSection() {
 
       {error && <p className="payment-message payment-error" role="alert">{error}</p>}
       {mensaje && <p className="payment-message payment-success" role="status">{mensaje}</p>}
+
+      <div className="payment-history">
+        <h3>Estado de mis liquidaciones</h3>
+        <p className="payment-section-description">
+          Consultá cuánto corresponde pagar, los pagos confirmados y los saldos de cada período.
+        </p>
+
+        {filasLiquidaciones.length === 0 ? (
+          <div className="payment-empty">
+            <strong>No hay liquidaciones cerradas para mostrar</strong>
+            <p>Cuando se cierre una liquidación, vas a poder consultar acá tu estado.</p>
+          </div>
+        ) : (
+          <div className="payment-table-wrapper">
+            <table className="payment-balance-table">
+              <thead>
+                <tr>
+                  <th>Consorcio</th>
+                  <th>Período</th>
+                  <th>Unidad</th>
+                  <th>Total a pagar</th>
+                  <th>Pagado</th>
+                  <th>Saldo pendiente</th>
+                  <th>Saldo a favor</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filasLiquidaciones.map((fila) => (
+                  <tr key={fila.id}>
+                    <td>{fila.consorcio}</td>
+                    <td>{fila.periodo}</td>
+                    <td>{fila.unidad}</td>
+                    <td>{formatoImporte(fila.total)}</td>
+                    <td>{formatoImporte(fila.pagado)}</td>
+                    <td>
+                      <span className={Number(fila.pendiente) > 0 ? 'payment-balance-debt' : ''}>
+                        {formatoImporte(fila.pendiente)}
+                      </span>
+                    </td>
+                    <td>
+                      <span className={Number(fila.credito) > 0 ? 'payment-balance-credit' : ''}>
+                        {formatoImporte(fila.credito)}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <p className="payment-section-note">
+          Los importes pagados incluyen únicamente pagos confirmados por la administración.
+        </p>
+      </div>
 
       <div className="payment-history">
         <h3>Historial de pagos</h3>

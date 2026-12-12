@@ -164,3 +164,166 @@ Para resolver esto, se estableció **`docs/diagrama_er.md` como la única fuente
   - **Refactor de `settings.py`:** Se parametrizaron `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, el bloque de `DATABASES` (PostgreSQL) y la lista de orígenes permitidos en `CORS_ALLOWED_ORIGINS` utilizando la librería `decouple.config`.
   - **Creación de `.env.example`:** Se incorporó una plantilla pública de configuración en la raíz del backend (`backend/.env.example`) que documenta las claves necesarias para la inicialización del entorno.
   - **Protección de Secretos:** Se reforzó la regla en `.gitignore` para garantizar que el archivo `.env` local (con credenciales reales) nunca sea subido al repositorio de versionado.
+
+  ## 📩 Ajustes respecto a la devolución de la 3.ª entrega y etapa final del proyecto
+
+A partir de la devolución de la tercera entrega, de las revisiones realizadas sobre el diseño y de la posterior implementación del sistema, se continuó trabajando en la adecuación entre la documentación, el modelo de datos, las reglas de negocio y el funcionamiento real de la aplicación.
+
+En esta etapa se retomaron las definiciones realizadas en las entregas anteriores y se avanzó con la implementación completa de los módulos que inicialmente se encontraban en etapa de diseño. También se realizaron ajustes a partir de errores detectados durante las pruebas, se revisaron validaciones existentes y se incorporaron mejoras en la interfaz para facilitar las tareas de administración y consulta.
+
+Las decisiones se documentan a continuación, diferenciando las modificaciones relacionadas con las observaciones docentes de aquellas que surgieron durante el desarrollo y las pruebas funcionales.
+
+### 1. Adecuación del modelo de datos a las correcciones y al diseño definitivo
+
+Durante la revisión de la implementación se detectaron diferencias entre algunos modelos del backend y las definiciones establecidas en el diagrama entidad-relación. Se decidió corregir estas diferencias para mantener la correspondencia entre el modelo documentado y el implementado.
+
+En la entidad **Unidad**, se reemplazó el campo `numero` por los campos `piso` y `departamento`, ambos de tipo cadena de caracteres. Esta decisión permite representar ubicaciones que pueden incluir valores alfanuméricos, como planta baja o departamentos identificados con letras. También se estableció la unicidad de la combinación de consorcio, piso y departamento, evitando duplicaciones dentro de un mismo edificio.
+
+En la entidad **Usuario**, se mantuvo `AbstractUser` como modelo base de Django para aprovechar los mecanismos de autenticación existentes, evitando duplicar información y funcionalidades del framework. Se estableció la unicidad del correo electrónico y se incorporó el teléfono como dato opcional. También se mantuvieron los roles de administrador y vecino, con el rol vecino como valor predeterminado para los nuevos registros.
+
+Estas modificaciones respondieron a la necesidad de mantener la implementación alineada con el diseño y asegurar que los datos representen correctamente las situaciones previstas para el sistema.
+
+### 2. Implementación de la arquitectura y separación de responsabilidades
+
+Una vez consolidado el diseño, se avanzó con la implementación del backend utilizando Django y Django REST Framework, organizando las funcionalidades en aplicaciones independientes: usuarios, consorcios, economía, mantenimientos y reunions.
+
+Se decidió mantener las validaciones y reglas de negocio principalmente en el backend, evitando depender exclusivamente de los controles de la interfaz. De esta manera, las restricciones se aplican también cuando las operaciones se realizan directamente mediante la API.
+
+Se incorporaron serializadores específicos para validar y transformar los datos recibidos, ViewSets para organizar las operaciones sobre los recursos y permisos para controlar el acceso según el rol y la relación del usuario con cada consorcio.
+
+También se implementó un formato centralizado para las respuestas de error de la API. La decisión se tomó para evitar que cada módulo devolviera respuestas con estructuras diferentes y facilitar que el frontend pudiera informar al usuario qué dato debía corregir o qué operación no estaba permitida.
+
+### 3. Seguridad, autenticación y protección de los roles
+
+Se implementó la autenticación mediante JWT utilizando SimpleJWT, con inicio de sesión mediante correo electrónico y contraseña. Se mantuvo el registro público de vecinos, asignando el rol automáticamente desde el backend para impedir que una persona pueda registrarse seleccionando un perfil de administrador.
+
+Durante las pruebas se revisaron los permisos de los dos perfiles principales. Se decidió que los administradores puedan gestionar los usuarios y los datos de sus consorcios, mientras que los vecinos solamente puedan consultar y modificar su propia información y acceder a los datos correspondientes a sus unidades.
+
+También se reforzó la protección de las cuentas administrativas. Se incorporaron controles para impedir que un administrador cambie su propio rol, elimine su propia cuenta o realice una operación que deje al sistema sin administradores activos. Se mantiene la posibilidad de promover a un vecino a administrador y de modificar el rol de otros usuarios, siempre que se respete la protección del último administrador activo.
+
+La decisión de reforzar estas restricciones surgió de la revisión del funcionamiento del panel administrativo y de la necesidad de evitar que una operación realizada desde la interfaz pudiera dejar al sistema sin una cuenta con permisos de administración.
+
+### 4. Revisión de las reglas económicas y del cálculo de liquidaciones
+
+Durante el desarrollo del módulo de Economía se retomaron las reglas de prorrateo, distribución de gastos y cálculo de saldos que se habían definido en las etapas anteriores.
+
+Se decidió mantener el porcentaje fiscal como criterio de distribución de los gastos entre las unidades. Para evitar diferencias ocasionadas por el redondeo de importes monetarios, se implementó un procedimiento basado en el método de los mayores restos. Primero se calcula la participación de cada unidad y luego se distribuyen los centavos restantes entre aquellas que presentan las mayores fracciones decimales. De esta manera, la suma de los importes asignados coincide exactamente con el total de gastos de la liquidación.
+
+También se completó el tratamiento de las deudas pendientes y los saldos a favor. Se decidió conservar estos valores asociados a cada unidad mediante los detalles de liquidación, permitiendo trasladar las deudas a períodos posteriores y aplicar los créditos generados por pagos superiores al importe adeudado. Solamente los pagos confirmados intervienen en estos cálculos, ya que los pagos pendientes o rechazados no deben modificar la situación económica de la unidad.
+
+Estas decisiones permiten conservar el historial de las obligaciones y los pagos, evitando que la situación de un período anterior se pierda al generar una nueva liquidación.
+
+### 5. Criterio de cierre de las liquidaciones
+
+Durante las pruebas se observó que una liquidación abierta podía mostrar un importe total igual a cero, aun cuando ya existieran gastos registrados para ese período. Al revisar el modelo y el procedimiento de cierre se comprobó que el importe definitivo se calcula y persiste cuando la liquidación pasa al estado CERRADA.
+
+Por lo tanto, se determinó que no se trataba de un error en el cálculo, sino de una diferencia entre la información disponible durante la preparación de la liquidación y la información consolidada al cerrarla.
+
+A partir de esta observación se decidió incorporar una vista estimada del total de gastos mientras la liquidación permanece abierta. Este importe se obtiene considerando los gastos del mismo consorcio y período que todavía no están asociados a otra liquidación. Una vez cerrada, se muestra el importe definitivo persistido por el backend.
+
+También se incorporó una referencia a la fecha sugerida de cierre, correspondiente al último día del mes. Si la liquidación continúa abierta luego de esa fecha, la interfaz muestra un aviso para que el administrador pueda revisarla.
+
+Se decidió mantener el cierre manual y no implementar un cierre automático. La justificación es que el administrador debe poder revisar los gastos y verificar la información antes de consolidar los importes definitivos.
+
+Se conservó además la restricción de una única liquidación por consorcio, mes y año. Durante las pruebas se comprobó que el sistema impide generar una segunda liquidación para el mismo período y que tampoco permite incorporar nuevos gastos a una liquidación cerrada.
+
+Finalmente, se decidió mantener la protección de las liquidaciones cerradas sin incorporar una opción de reapertura desde la interfaz. Esta decisión evita modificar accidentalmente información económica que ya fue consolidada y utilizada para calcular los saldos de las unidades.
+
+### 6. Mejoras en la consulta y administración de pagos
+
+Durante la revisión del módulo de pagos se observó que era necesario facilitar la consulta de la situación económica de cada unidad, tanto para el administrador como para los vecinos.
+
+Se decidió aprovechar los valores calculados por el backend para mostrar el total a pagar, los importes abonados, el saldo pendiente y el saldo a favor, evitando duplicar en el frontend los cálculos de las reglas económicas.
+
+En el perfil del vecino se incorporó una tabla con el estado de sus liquidaciones. En el panel de administración se reorganizó la información para permitir consultar los saldos por consorcio, período y unidad, incorporando filtros y un resumen de los importes liquidados, recaudados, pendientes y a favor.
+
+Se mantuvo también la gestión individual de los pagos registrados por los vecinos, permitiendo al administrador confirmar o rechazar los pagos pendientes. Los estados y las validaciones se conservan bajo el control del backend.
+
+La decisión de utilizar tablas, filtros y resúmenes respondió a la necesidad de mejorar la lectura de la información cuando existen varios consorcios, períodos y unidades, sin modificar las reglas contables ni el modelo de datos.
+
+### 7. Correcciones derivadas de errores detectados durante las pruebas
+
+Durante las pruebas funcionales se detectaron situaciones en las que algunas validaciones existentes en los modelos no se traducían correctamente en respuestas de la API.
+
+En el registro de usuarios se observó que, cuando se ingresaba una contraseña demasiado corta, el backend devolvía un error de validación, pero el frontend no mostraba correctamente el motivo. Se decidió ajustar el procesamiento de las respuestas para recuperar los detalles de los errores y presentarlos en el formulario. De esta manera, el usuario recibe un mensaje concreto y puede corregir los datos sin tener que interpretar un error genérico.
+
+En el módulo de Mantenimiento se detectó que registrar una fecha de inicio anterior a la fecha de solicitud provocaba una respuesta HTTP 500. Al revisar el código se comprobó que el modelo ya contenía la validación correspondiente, pero el serializer no convertía correctamente la excepción de Django en una excepción de validación de Django REST Framework.
+
+Se decidió conservar la regla de negocio y corregir el tratamiento de la excepción en `backend/mantenimientos/serializers.py`. Así, la API devuelve un error de validación controlado y el frontend puede informar el motivo sin presentar un error interno del servidor.
+
+En ambos casos se optó por corregir la comunicación entre el backend y el frontend, en lugar de eliminar las validaciones existentes. La justificación fue preservar la integridad de los datos y mejorar la experiencia de uso.
+
+### 8. Finalización del módulo de Mantenimiento
+
+Una vez completada su implementación, se revisaron las operaciones de registro, actualización y consulta de los mantenimientos.
+
+Se mantuvo la separación entre el seguimiento operativo de una reparación y su tratamiento contable. El monto informado en el mantenimiento tiene carácter descriptivo o estimativo y no genera automáticamente un gasto ni un cargo en la liquidación. La erogación efectiva debe registrarse mediante el módulo de Economía, evitando duplicar importes.
+
+También se mantuvieron las restricciones de acceso: el administrador gestiona los mantenimientos de sus consorcios y los vecinos pueden consultar los correspondientes a los consorcios en los que poseen unidades.
+
+La corrección del tratamiento de errores de validación permitió completar las pruebas de registro y mantener las reglas de fechas definidas para el módulo.
+
+### 9. Finalización y mejoras del módulo de Reuniones
+
+Durante la revisión del módulo de Reuniones se comprobó la necesidad de permitir el registro de encuentros que ya se realizaron, para conservar sus antecedentes dentro del sistema. Por este motivo, se decidió mantener la posibilidad de registrar reuniones con fechas pasadas.
+
+También se mantuvo como requisito que una reunión no pueda pasar al estado FINALIZADA si no tiene completo el campo `resumen`. Este campo se incorporó al modelo para almacenar el contenido del acta o una síntesis de lo tratado. La validación se realiza tanto en el modelo como en el serializer, evitando que la restricción dependa únicamente de la interfaz.
+
+Durante las pruebas de la pantalla administrativa se detectó que, una vez finalizada una reunión, el formulario de edición seguía visible y no resultaba suficientemente claro dónde consultar el resumen. También se observó que la cantidad de reuniones podía dificultar la consulta cuando un administrador gestionaba varios consorcios.
+
+A partir de estas observaciones se decidió conservar la presentación mediante tarjetas e incorporar filtros combinados por consorcio y estado, junto con un ordenamiento que prioriza las reuniones pendientes y las fechas próximas.
+
+Además, las reuniones finalizadas muestran el resumen como acta y dejan de presentar el formulario de edición. Se aplicó el mismo criterio de consulta sin edición a las reuniones canceladas. De esta forma se facilita la consulta histórica y se evita que una reunión cuyo ciclo ya terminó parezca todavía pendiente de modificaciones.
+
+Estas mejoras se realizaron en la interfaz sin modificar las relaciones ni agregar nuevas entidades al modelo de datos. Se conservaron las reglas de negocio ya implementadas en el backend.
+
+### 10. Criterios de integración entre frontend y backend
+
+Durante la etapa final se completó la integración de los componentes de React con los endpoints de la API. Se decidió mantener las operaciones de consulta y modificación centralizadas en el servicio de comunicación con el backend, evitando que cada componente implemente de manera independiente las solicitudes HTTP y el tratamiento de errores.
+
+Se revisaron los estados de carga, los mensajes de error y la actualización de la información luego de realizar operaciones administrativas. También se ajustaron las pantallas para que las acciones disponibles dependan del rol y del estado de los registros.
+
+En los módulos económicos se priorizó utilizar la información calculada por el backend, mientras que las mejoras de presentación —tablas, filtros, agrupaciones y avisos— se resolvieron en el frontend cuando no requerían modificar las reglas de negocio ni la estructura de los datos.
+
+Este criterio permitió mejorar la usabilidad sin trasladar al cliente responsabilidades que corresponden al servidor.
+
+### 11. Actualización de la documentación y coherencia final del proyecto
+
+Como parte del cierre se decidió revisar nuevamente la documentación para que describa el sistema efectivamente implementado y no conserve referencias a funcionalidades que todavía figuraban como pendientes en etapas anteriores.
+
+Se estableció que cada documento debe mantener su finalidad específica:
+
+- `registro_de_desarrollo.md` conserva el recorrido cronológico de las modificaciones, las pruebas, los errores encontrados y las soluciones aplicadas.
+- `decisiones_de_diseno.md` reúne las decisiones adoptadas y sus justificaciones, incluyendo las surgidas de las devoluciones docentes y de la implementación.
+- `reglas_de_negocio.md` describe las restricciones y comportamientos que debe respetar el sistema.
+- `requerimientos_funcionales.md` refleja las funcionalidades disponibles para cada perfil.
+- `diagrama_er.md` representa las entidades, atributos y relaciones vigentes, incorporando únicamente los cambios que afectan el modelo de datos.
+- `modulos_y_arquitectura.md` describe la organización y el estado real de los módulos y de la arquitectura.
+- `api.md` documenta los endpoints efectivamente implementados y sus rutas reales.
+
+Se decidió conservar el registro de desarrollo completo, sin reemplazarlo por un resumen, y trasladar a los documentos correspondientes las decisiones y modificaciones que tienen impacto en el diseño, las reglas y los requerimientos.
+
+Esta separación evita duplicar todo el historial en cada documento y permite consultar tanto el proceso de desarrollo como las definiciones vigentes del sistema.
+
+### 12. Verificaciones de la etapa final
+
+Las modificaciones se verificaron mediante pruebas manuales desde los perfiles de administrador y vecino, consultas a la API, comprobaciones de validaciones y compilaciones del frontend.
+
+Entre las verificaciones realizadas se incluyen:
+
+- Registro, autenticación y consulta del perfil de usuarios.
+- Restricciones de acceso y protección de roles administrativos.
+- Alta y administración de consorcios y unidades.
+- Validación de porcentajes fiscales y prevención de unidades duplicadas.
+- Registro de gastos y generación de liquidaciones.
+- Consulta del importe estimado de liquidaciones abiertas y del importe definitivo al cerrarlas.
+- Restricciones sobre liquidaciones cerradas y períodos duplicados.
+- Consulta de saldos y gestión de pagos pendientes.
+- Registro y validación de mantenimientos.
+- Registro de reuniones pasadas, obligatoriedad del resumen para finalizar y consulta de actas.
+- Funcionamiento conjunto de los filtros de reuniones por consorcio y estado.
+- Compilación de producción del frontend y comprobaciones generales del backend.
+
+Las pruebas permitieron corregir errores de integración y presentación que no habían aparecido durante el diseño inicial. También permitieron confirmar que algunas situaciones que parecían errores —como el importe definitivo de una liquidación abierta— respondían a decisiones ya establecidas en el modelo y requerían mejorar la presentación, no modificar la regla de negocio.
+
+Con estas modificaciones se completó la implementación de los módulos previstos para el alcance del proyecto y se avanzó en la adecuación de la documentación al funcionamiento final de Consorcio360.

@@ -70,7 +70,7 @@ erDiagram
         string estado "pendiente / confirmado"
     }
 
-    %% App mantenimientos (Diseñado / Pausado)
+    %% App mantenimientos (implementado)
     MANTENIMIENTO {
         bigint id PK
         bigint consorcio_id FK
@@ -84,7 +84,7 @@ erDiagram
         text observaciones "nullable"
     }
 
-    %% App reunions (Diseñado / Pausado)
+    %% App reunions (implementado)
     REUNION {
         bigint id PK
         bigint consorcio_id FK
@@ -93,6 +93,7 @@ erDiagram
         datetime fecha_hora
         string lugar_o_enlace "nullable"
         string estado "pendiente / finalizada / cancelada"
+        text resumen "nullable; obligatorio al finalizar"
     }
 
     %% Relaciones
@@ -108,3 +109,5 @@ erDiagram
     LIQUIDACION ||--o{ PAGO : "recibe"
     LIQUIDACION ||--o{ GASTO : "incluye"
     ```
+
+Las aplicaciones de Mantenimiento y Reuniones se encuentran implementadas. En Reunión, el campo `resumen` almacena la síntesis o acta y debe completarse para pasar al estado `finalizada`. Las mejoras recientes de filtros, ordenamiento y presentación del acta corresponden a la interfaz y no agregan entidades ni relaciones al modelo.

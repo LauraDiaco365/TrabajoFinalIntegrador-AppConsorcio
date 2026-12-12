@@ -10,7 +10,7 @@
   El sistema debe permitir el registro y gestión de usuarios asignando de forma obligatoria uno de dos roles del sistema: `ADMINISTRADOR` o `VECINO`.
 
 * **RF-02: Autenticación de Usuarios:**  
-  El sistema debe permitir el inicio de sesión seguro mediante credenciales únicas (`username` o `email` y `password`), habilitando las funcionalidades según el rol activo.
+  El sistema debe permitir el inicio de sesión seguro mediante correo electrónico (`email`) y contraseña (`password`), habilitando las funcionalidades según el rol activo.
 
 * **RF-03: Integridad de Identidad Obligatoria (`NOT NULL`):**  
   Para la creación de cualquier perfil de usuario, el sistema exigirá obligatoriamente los campos `first_name` y `last_name`, garantizando la identificación completa de las personas ante la emisión de liquidaciones, recibos y convocatorias.
@@ -46,7 +46,7 @@
 ---
 
 ## 4. Módulo de Pagos y Comprobantes
-* **RF-11: Registro de Pagos:** El sistema debe permitir al `VECINO` o al `ADMINISTRADOR` registrar un pago asociado a una liquidación y a una unidad específica, capturando monto, fecha y adjuntando opcionalmente un `comprobante`.
+* **RF-11: Registro de Pagos:** El sistema debe permitir al `VECINO` registrar un pago asociado a una liquidación y a una unidad específica, capturando monto, fecha y adjuntando opcionalmente un `comprobante`.
 * **RF-12: Flujo de Verificación de Pagos:** Todo pago registrado debe nacer en estado `PENDIENTE` y requerir la revisión y posterior confirmación por parte del `ADMINISTRADOR` para pasar a estado `CONFIRMADO`.
 * **RF-13: Soporte de Pagos Parciales:**  
   El sistema debe permitir asociar múltiples registros de pago a una misma liquidación y unidad funcional, actualizando el saldo pendiente hasta cubrir la totalidad del monto de la expensa.
@@ -69,6 +69,14 @@
 
 * **RF-20: Recepcion y Consulta de Convocatorias y Resumen de Asamblea para Vecinos:**  
   Los usuarios con rol `VECINO` recibirán y podrán consultar en su panel de usuario todas las convocatorias a asambleas programadas para su consorcio (con fecha, hora, lugar y temario propuesto). Tras la realización de la asamblea, el vecino podrá visualizar el estado final y la síntesis o puntos tratados registrados por la administración (en modo vista no edicion)
+
+* **RF-21: Registro de Reuniones Realizadas:** El sistema debe permitir registrar reuniones con fechas pasadas para conservar los antecedentes de encuentros ya realizados.
+
+* **RF-22: Resumen Obligatorio de Reunión:** El sistema debe exigir que el administrador complete el campo `resumen` antes de cambiar el estado de una reunión a `FINALIZADA`.
+
+* **RF-23: Organización de Reuniones en Administración:** El panel administrativo debe permitir filtrar las reuniones por consorcio y estado y ordenarlas para facilitar la identificación de las próximas reuniones pendientes y la consulta de las ya realizadas.
+
+* **RF-24: Consulta del Acta:** Las reuniones finalizadas deben mostrar el resumen como acta de consulta y no presentar el formulario de edición en la interfaz. Las reuniones canceladas tampoco deben presentar opciones de edición desde esa pantalla.
 
 ---
 

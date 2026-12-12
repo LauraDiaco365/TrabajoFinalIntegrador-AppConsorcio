@@ -1,4 +1,4 @@
-﻿import { createContext, useContext, useEffect, useState } from 'react'
+﻿import { createContext, useContext, useEffect, useState, useCallback } from 'react'
 import {
   iniciarSesion,
   obtenerPerfil,
@@ -11,7 +11,9 @@ export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(null)
   const [accessToken, setAccessToken] = useState(null)
   const [cargando, setCargando] = useState(true)
-
+  const actualizarUsuario = useCallback((datosActualizados) => {
+    setUsuario(datosActualizados)
+  }, [])
   function guardarSesion(tokens) {
     sessionStorage.setItem('accessToken', tokens.access)
     sessionStorage.setItem('refreshToken', tokens.refresh)
@@ -101,6 +103,7 @@ export function AuthProvider({ children }) {
         cargando,
         login,
         logout,
+        actualizarUsuario,
       }}
     >
       {children}

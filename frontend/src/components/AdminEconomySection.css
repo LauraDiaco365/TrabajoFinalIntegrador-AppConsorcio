@@ -1,0 +1,166 @@
+
+.economy-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.economy-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e1e9e3;
+}
+
+.economy-tabs button {
+  border: 1px solid #dce5df;
+  border-radius: 10px;
+  padding: 11px 20px;
+  background: #fff;
+  color: #40574b;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.economy-tabs button.active {
+  border-color: #527c70;
+  background: #527c70;
+  color: #fff;
+}
+
+.economy-refresh {
+  border: 1px solid #d7e2e8;
+  border-radius: 10px;
+  padding: 10px 16px;
+  background: #fff;
+  color: #365d70;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.economy-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e3ebe5;
+  border-radius: 13px;
+  background: #fff;
+}
+
+.economy-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.economy-table th,
+.economy-table td {
+  padding: 13px 15px;
+  border-bottom: 1px solid #edf1ed;
+  white-space: nowrap;
+  font-size: .86rem;
+}
+
+.economy-table th {
+  background: #f4f7f4;
+  color: #52665b;
+  font-weight: 700;
+}
+
+.economy-table td {
+  color: #40574b;
+}
+
+.economy-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.economy-percentage-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 15px;
+  border: 1px solid #dce8df;
+  border-radius: 11px;
+  background: #f4f8f4;
+  color: #40574b;
+  font-size: .86rem;
+}
+
+.economy-percentage-info strong {
+  color: #365d52;
+}
+
+.economy-liquidation-list {
+  display: grid;
+  gap: 16px;
+}
+
+.economy-liquidation-card {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding: 20px;
+  border: 1px solid #e3ebe5;
+  border-radius: 15px;
+  background: #fff;
+}
+
+.economy-liquidation-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.economy-liquidation-heading > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.economy-liquidation-heading strong {
+  color: #30483f;
+}
+
+.economy-liquidation-heading span:not(.economy-status) {
+  color: #718078;
+  font-size: .85rem;
+}
+
+.economy-status {
+  border-radius: 20px;
+  padding: 6px 11px;
+  font-size: .78rem;
+  font-weight: 700;
+}
+
+.economy-status.abierta {
+  background: #fff2dc;
+  color: #94611d;
+}
+
+.economy-status.cerrada {
+  background: #e4f2e9;
+  color: #34704c;
+}
+
+.economy-liquidation-total {
+  margin: 0;
+  color: #365d52;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .economy-tabs button {
+    flex: 1;
+    padding: 10px;
+  }
+
+  .economy-liquidation-card {
+    padding: 15px;
+  }
+}

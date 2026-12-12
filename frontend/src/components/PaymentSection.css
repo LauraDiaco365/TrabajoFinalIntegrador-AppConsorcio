@@ -1,4 +1,5 @@
-﻿.payment-section {
+﻿
+.payment-section {
   display: grid;
   gap: 24px;
   color: #30483f;
@@ -170,7 +171,8 @@
   justify-self: start;
 }
 
-.payment-form button:disabled {
+.payment-form button:disabled,
+.payment-refresh:disabled {
   opacity: .65;
   cursor: wait;
 }
@@ -193,6 +195,71 @@
 
 .payment-empty-note {
   color: #788b82;
+}
+
+.payment-section-description {
+  margin: -8px 0 18px;
+  color: #788b82;
+  font-size: 14px;
+}
+
+.payment-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #d5ded8;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.payment-balance-table {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: collapse;
+  font-size: 13px;
+  background: #fff;
+}
+
+.payment-balance-table th,
+.payment-balance-table td {
+  padding: 13px 12px;
+  border: 1px solid #d5ded8;
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.payment-balance-table th {
+  background: #edf4ef;
+  color: #40564b;
+  font-weight: 700;
+}
+
+.payment-balance-table td {
+  color: #52665b;
+}
+
+.payment-balance-table tbody tr:nth-child(even) {
+  background: #f8faf8;
+}
+
+.payment-balance-table tbody tr:hover {
+  background: #eef5ef;
+}
+
+.payment-balance-debt {
+  color: #a34a3f;
+  font-weight: 700;
+}
+
+.payment-balance-credit {
+  color: #28734a;
+  font-weight: 700;
+}
+
+.payment-section-note {
+  margin: 14px 0 0;
+  color: #788b82;
+  font-size: 12px;
 }
 
 @media (max-width: 700px) {

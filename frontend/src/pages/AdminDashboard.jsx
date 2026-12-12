@@ -3,7 +3,7 @@ import './AdminDashboard.css'
 import '../styles/dashboard-shared.css'
 import BrandLogo from '../components/BrandLogo'
 import ModuleCard from '../components/ModuleCard'
-import AdminPaymentSection from '../components/AdminPaymentSection'
+import AdminEconomySection from '../components/AdminEconomySection'
 import AdminMaintenanceSection from '../components/AdminMaintenanceSection'
 import AdminMeetingsSection from '../components/AdminMeetingsSection'
 import AdminUsersSection from '../components/AdminUsersSection'
@@ -152,9 +152,9 @@ function AdminDashboard({ usuario, onLogout }) {
           ) : seccionActiva === 'unidades' ? (
             <AdminUnitsSection />
           ) : seccionActiva === 'economia' ? (
-            <AdminPaymentSection />
+              <AdminEconomySection />
           ) : seccionActiva === 'mantenimientos' ? (
-            <AdminMaintenanceSection />
+              <AdminMaintenanceSection />
           ) : seccionActiva === 'reuniones' ? (
             <AdminMeetingsSection />
           ) : seccionActiva === 'usuarios' ? (

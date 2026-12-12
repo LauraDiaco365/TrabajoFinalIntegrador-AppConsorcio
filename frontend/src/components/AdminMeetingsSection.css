@@ -131,14 +131,68 @@
   gap: 14px;
 }
 
-.admin-meeting-list-heading select {
+/* Panel de filtros */
+
+.admin-meeting-filter-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px 20px;
+  border: 1px solid #e1e9ed;
+  border-radius: 12px;
+  background: #f8fafb;
+}
+
+.admin-meeting-filter-title {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.admin-meeting-filter-title strong {
+  color: #304d5c;
+  font-size: .98rem;
+}
+
+.admin-meeting-filter-title span {
+  color: #71818a;
+  font-size: .85rem;
+}
+
+.admin-meeting-filters {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.admin-meeting-filter-group {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 220px;
+  max-width: 360px;
+}
+
+.admin-meeting-filter-group label {
+  color: #455d68;
+  font-size: .88rem;
+  font-weight: 600;
+}
+
+.admin-meeting-filter-group select {
+  width: 100%;
+  min-width: 0;
   border: 1px solid #d9e3e8;
   border-radius: 9px;
-  padding: 9px 12px;
+  padding: 10px 12px;
   background: #fff;
   color: #304650;
   font: inherit;
 }
+
+/* Listado de reuniones */
 
 .admin-meeting-list {
   display: grid;
@@ -200,6 +254,8 @@
   white-space: pre-wrap;
 }
 
+/* Estados */
+
 .meeting-status {
   flex-shrink: 0;
   border-radius: 20px;
@@ -223,6 +279,8 @@
   color: #a34c48;
 }
 
+/* Edición de reuniones pendientes */
+
 .admin-meeting-edit {
   display: flex;
   flex-direction: column;
@@ -236,6 +294,34 @@
   color: #a34c48;
   font-size: .88rem;
 }
+
+/* Acta de reuniones finalizadas */
+
+.admin-meeting-acta {
+  padding: 16px;
+  border: 1px solid #cfe3d5;
+  border-radius: 10px;
+  background: #f0f7f2;
+  color: #365d48;
+}
+
+.admin-meeting-acta p {
+  margin: 8px 0 0;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+/* Aviso de reuniones canceladas */
+
+.admin-meeting-cancelled {
+  padding: 14px;
+  border-radius: 10px;
+  background: #fbe9e8;
+  color: #984d48;
+  font-weight: 600;
+}
+
+/* Mensajes */
 
 .meeting-feedback,
 .meeting-empty {
@@ -270,6 +356,8 @@
   font-size: .88rem;
 }
 
+/* Diseño adaptable */
+
 @media (max-width: 760px) {
   .admin-meeting-summary {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -284,6 +372,17 @@
   .admin-meeting-information {
     grid-template-columns: 1fr;
   }
+
+  .admin-meeting-filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-meeting-filter-group {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+  }
 }
 
 @media (max-width: 480px) {
@@ -293,6 +392,10 @@
 
   .admin-meeting-create,
   .admin-meeting-card {
+    padding: 16px;
+  }
+
+  .admin-meeting-filter-panel {
     padding: 16px;
   }
 }

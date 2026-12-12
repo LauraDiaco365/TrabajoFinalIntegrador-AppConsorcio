@@ -57,3 +57,15 @@ Este documento especifica las restricciones operativas, contables y de dominio q
   El estado de las convocatorias a reuniones (`PENDIENTE`, `FINALIZADA`, `CANCELADA`) es gestionado manualmente por el `ADMINISTRADOR`. Al pasar a `FINALIZADA`, es obligatorio registrar la síntesis/acta con los puntos tratados para consulta de los vecinos.
   * **RN-12 (Imputación de Gastos Extraordinarios en Cuotas):**  
   Los gastos extraordinarios que se financien o prorrateen en múltiples periodos se registrarán en la liquidación correspondiente a cada mes por el valor de la cuota individual a liquidar en dicho periodo (ejemplo: *"Reparación de Ascensor - Cuota 1/6"*). La liquidación mensual procesará exclusivamente el monto imputable al periodo en curso.
+
+### Reglas complementarias verificadas durante la integración final
+
+* **RN-13 (Validación de fechas de mantenimiento):** La fecha de inicio de un mantenimiento no puede ser anterior a la fecha en que se registró la solicitud. El backend valida esta condición y devuelve un error de validación cuando no se cumple.
+
+* **RN-14 (Registro histórico de reuniones):** Se permite registrar reuniones con fecha pasada para conservar información de encuentros que ya se realizaron. La fecha no impide su registro.
+
+* **RN-15 (Resumen obligatorio para finalizar una reunión):** Una reunión solo puede pasar al estado `FINALIZADA` si tiene cargado el campo `resumen`, que contiene la síntesis o acta de lo tratado. La validación se aplica en el backend.
+
+* **RN-16 (Cierre manual de liquidaciones):** La fecha sugerida de cierre corresponde al último día del período mensual. El sistema informa al administrador si la liquidación continúa abierta, pero no la cierra automáticamente: la decisión de cierre es manual para permitir revisar los gastos previamente. Una liquidación cerrada no puede reabrirse desde las operaciones disponibles en la aplicación y sus gastos asociados quedan protegidos frente a modificaciones.
+
+* **RN-17 (Liquidación única por consorcio y período):** Se mantiene la restricción de una sola liquidación por consorcio, mes y año. La restricción no impide que distintos consorcios tengan liquidaciones correspondientes al mismo período.
