@@ -1,4 +1,5 @@
-﻿from rest_framework import status, viewsets
+﻿
+from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -43,7 +44,16 @@ class UsuarioViewSet(viewsets.ModelViewSet):
         nuevo_rol = nuevos_datos.get('rol', usuario.rol)
         nuevo_estado = nuevos_datos.get('is_active', usuario.is_active)
 
-        # Evita que una modificación deje al sistema sin administradores activos.
+        # El administrador no puede cambiar su propio rol.
+        if (
+            usuario.pk == self.request.user.pk
+            and nuevo_rol != usuario.rol
+        ):
+            raise PermissionDenied(
+                'No podés cambiar tu propio rol de administrador.'
+            )
+
+        # Evita dejar al sistema sin administradores activos.
         pierde_condicion_admin = (
             usuario.rol == Usuario.Roles.ADMINISTRADOR
             and usuario.is_active
@@ -81,7 +91,7 @@ class UsuarioViewSet(viewsets.ModelViewSet):
         ):
             administradores_activos = Usuario.objects.filter(
                 rol=Usuario.Roles.ADMINISTRADOR,
-                is_active=True,
+                is_active=True
             ).count()
 
             if administradores_activos <= 1:

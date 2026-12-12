@@ -38,6 +38,7 @@ INSTALLED_APPS = [
 # Middleware
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -46,7 +47,6 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
-
 
 ROOT_URLCONF = "config.urls"
 
@@ -114,6 +114,7 @@ USE_TZ = True
 
 # Archivos estáticos y multimedia
 STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
@@ -140,3 +141,47 @@ REST_FRAMEWORK = {
     ],
     "EXCEPTION_HANDLER": "config.exceptions.custom_exception_handler",
 }
+# Almacenamiento de archivos
+SUPABASE_S3_ENDPOINT = config("SUPABASE_S3_ENDPOINT", default="")
+SUPABASE_S3_REGION = config("SUPABASE_S3_REGION", default="")
+SUPABASE_S3_BUCKET = config("SUPABASE_S3_BUCKET", default="")
+SUPABASE_S3_ACCESS_KEY = config("SUPABASE_S3_ACCESS_KEY", default="")
+SUPABASE_S3_SECRET_KEY = config("SUPABASE_S3_SECRET_KEY", default="")
+
+if all([
+    SUPABASE_S3_ENDPOINT,
+    SUPABASE_S3_REGION,
+    SUPABASE_S3_BUCKET,
+    SUPABASE_S3_ACCESS_KEY,
+    SUPABASE_S3_SECRET_KEY,
+]):
+    STORAGES = {
+        "default": {
+            "BACKEND": "storages.backends.s3.S3Storage",
+            "OPTIONS": {
+                "access_key": SUPABASE_S3_ACCESS_KEY,
+                "secret_key": SUPABASE_S3_SECRET_KEY,
+                "bucket_name": SUPABASE_S3_BUCKET,
+                "endpoint_url": SUPABASE_S3_ENDPOINT,
+                "region_name": SUPABASE_S3_REGION,
+                "signature_version": "s3v4",
+                "addressing_style": "path",
+                "default_acl": None,
+                "querystring_auth": True,
+                "querystring_expire": 3600,
+                "file_overwrite": False,
+            },
+        },
+        "staticfiles": {
+            "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+        },
+    }
+else:
+    STORAGES = {
+        "default": {
+            "BACKEND": "django.core.files.storage.FileSystemStorage",
+        },
+        "staticfiles": {
+            "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+        },
+    }
