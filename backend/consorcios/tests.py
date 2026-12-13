@@ -163,14 +163,14 @@ class PermisosConsorciosUnidadesTests(APITestCase):
             {
                 "nombre": "Nuevo Consorcio",
                 "direccion": "Avenida 789",
-                "cuit": "20333333333",
+                "cuit": "20333333334",
             },
             format="json",
         )
 
         self.assertEqual(respuesta.status_code, status.HTTP_201_CREATED)
 
-        consorcio = Consorcio.objects.get(cuit="20333333333")
+        consorcio = Consorcio.objects.get(cuit="20333333334")
         self.assertEqual(consorcio.administrador, self.admin)
 
     def test_administrador_no_puede_crear_unidad_en_consorcio_ajeno(self):

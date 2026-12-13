@@ -1,4 +1,5 @@
-﻿import { useCallback, useEffect, useState } from 'react'
+﻿
+import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import {
   obtenerConsorcios,
@@ -12,6 +13,71 @@ const formularioInicial = {
   nombre: '',
   direccion: '',
   cuit: '',
+}
+
+function validarCuit(valor) {
+  const cuit = valor.trim()
+
+  // Acepta CUIT con guiones o sin ellos.
+  if (!/^\d{2}-?\d{8}-?\d$/.test(cuit)) {
+    return false
+  }
+
+  const digitos = cuit.replaceAll('-', '')
+
+  if (digitos.length !== 11) {
+    return false
+  }
+
+  const pesos = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2]
+
+  const suma = pesos.reduce(
+    (total, peso, indice) =>
+      total + Number(digitos[indice]) * peso,
+    0
+  )
+
+  let verificador = 11 - (suma % 11)
+
+  if (verificador === 11) {
+    verificador = 0
+  } else if (verificador === 10) {
+    verificador = 9
+  }
+
+  return verificador === Number(digitos[10])
+}
+
+function validarFormulario(formulario) {
+  const nombre = formulario.nombre.trim()
+  const direccion = formulario.direccion.trim()
+  const cuit = formulario.cuit.trim()
+
+  if (!nombre) {
+    return 'Ingresá el nombre del consorcio.'
+  }
+
+  if (!direccion) {
+    return 'Ingresá la dirección del consorcio.'
+  }
+
+  if (!/\p{L}/u.test(direccion)) {
+    return 'La dirección debe contener el nombre de una calle o avenida, no solamente números.'
+  }
+
+  if (direccion.length > 200) {
+    return 'La dirección no puede superar los 200 caracteres.'
+  }
+
+  if (!cuit) {
+    return 'Ingresá el CUIT del consorcio.'
+  }
+
+  if (!validarCuit(cuit)) {
+    return 'El CUIT ingresado no es válido. Revisá los 11 dígitos y el dígito verificador.'
+  }
+
+  return ''
 }
 
 function AdminConsorciosSection() {
@@ -69,16 +135,30 @@ function AdminConsorciosSection() {
 
   async function guardarConsorcio(event) {
     event.preventDefault()
-    setGuardando(true)
     setError('')
     setMensaje('')
 
+    const errorValidacion = validarFormulario(formulario)
+
+    if (errorValidacion) {
+      setError(errorValidacion)
+      return
+    }
+
+    setGuardando(true)
+
+    const datosConsorcio = {
+      nombre: formulario.nombre.trim(),
+      direccion: formulario.direccion.trim(),
+      cuit: formulario.cuit.trim(),
+    }
+
     try {
       if (editando) {
-        await actualizarConsorcio(accessToken, editando, formulario)
+        await actualizarConsorcio(accessToken, editando, datosConsorcio)
         setMensaje('Los datos del consorcio se actualizaron correctamente.')
       } else {
-        await crearConsorcio(accessToken, formulario)
+        await crearConsorcio(accessToken, datosConsorcio)
         setMensaje('El consorcio se registró correctamente.')
       }
 
@@ -177,6 +257,7 @@ function AdminConsorciosSection() {
               maxLength="13"
               required
               placeholder="XX-XXXXXXXX-X"
+              inputMode="numeric"
             />
           </label>
 
