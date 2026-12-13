@@ -51,6 +51,7 @@
 
 .economy-table {
   width: 100%;
+  min-width: 850px;
   border-collapse: collapse;
   text-align: left;
 }
@@ -163,4 +164,26 @@
   .economy-liquidation-card {
     padding: 15px;
   }
+  /* Tabla de liquidaciones: conserva las columnas y permite desplazamiento */
+.economy-liquidations-table {
+  min-width: 1050px;
+}
+
+.economy-liquidations-table tfoot td {
+  padding: 15px;
+  border-top: 2px solid #dce5df;
+  background: #f4f7f4;
+  color: #30483f;
+  font-weight: 700;
+}
+
+.economy-liquidations-table .economy-credit-cell {
+  color: #34704c;
+  font-weight: 600;
+}
+
+.economy-liquidations-table .economy-total-collected {
+  color: #276443;
+  font-weight: 700;
+}
 }

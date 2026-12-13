@@ -1,105 +1,139 @@
-﻿import { useEffect, useState } from 'react'
-import './NeighborDashboard.css'
-import '../styles/dashboard-shared.css'
-import BrandLogo from '../components/BrandLogo'
-import ModuleCard from '../components/ModuleCard'
-import PaymentSection from '../components/PaymentSection'
-import NeighborMaintenanceSection from '../components/NeighborMaintenanceSection'
-import NeighborMeetingsSection from '../components/NeighborMeetingsSection'
-import NeighborProfileSection from '../components/NeighborProfileSection'
-import NeighborConsorcioSection from '../components/NeighborConsorcioSection'
-import { useAuth } from '../context/AuthContext'
-import { obtenerLiquidaciones } from '../services/api'
+﻿import { useEffect, useState } from "react";
+import "./NeighborDashboard.css";
+import "../styles/dashboard-shared.css";
+import BrandLogo from "../components/BrandLogo";
+import ModuleCard from "../components/ModuleCard";
+import PaymentSection from "../components/PaymentSection";
+import NeighborMaintenanceSection from "../components/NeighborMaintenanceSection";
+import NeighborMeetingsSection from "../components/NeighborMeetingsSection";
+import NeighborProfileSection from "../components/NeighborProfileSection";
+import NeighborConsorcioSection from "../components/NeighborConsorcioSection";
+import { useAuth } from "../context/AuthContext";
+import {
+  obtenerLiquidaciones,
+  obtenerUnidades,
+  obtenerConsorcios,
+} from "../services/api";
 
 const secciones = [
-  { id: 'inicio', nombre: 'Inicio', simbolo: '⌂' },
-  { id: 'expensas', nombre: 'Mis expensas', simbolo: '$' },
-  { id: 'pagos', nombre: 'Mis pagos', simbolo: '▤' },
-  { id: 'mantenimientos', nombre: 'Mantenimientos', simbolo: '⚒' },
-  { id: 'reuniones', nombre: 'Reuniones', simbolo: '▣' },
-  { id: 'perfil', nombre: 'Mi perfil', simbolo: '♙' },
-  { id: 'consorcio', nombre: 'Mi consorcio', simbolo: '▦' },
-]
+  { id: "inicio", nombre: "Inicio", simbolo: "⌂" },
+  { id: "expensas", nombre: "Mis expensas", simbolo: "$" },
+  { id: "pagos", nombre: "Mis pagos", simbolo: "▤" },
+  { id: "mantenimientos", nombre: "Mantenimientos", simbolo: "⚒" },
+  { id: "reuniones", nombre: "Reuniones", simbolo: "▣" },
+  { id: "perfil", nombre: "Mi perfil", simbolo: "♙" },
+  { id: "consorcio", nombre: "Mi consorcio", simbolo: "▦" },
+];
 
 const meses = [
-  'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
-  'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
-]
+  "enero",
+  "febrero",
+  "marzo",
+  "abril",
+  "mayo",
+  "junio",
+  "julio",
+  "agosto",
+  "septiembre",
+  "octubre",
+  "noviembre",
+  "diciembre",
+];
 
-const formatoMoneda = new Intl.NumberFormat('es-AR', {
-  style: 'currency',
-  currency: 'ARS',
-})
+const formatoMoneda = new Intl.NumberFormat("es-AR", {
+  style: "currency",
+  currency: "ARS",
+});
 
 function mostrarImporte(valor) {
-  const numero = Number(valor ?? 0)
-  return formatoMoneda.format(Number.isFinite(numero) ? numero : 0)
+  const numero = Number(valor ?? 0);
+  return formatoMoneda.format(Number.isFinite(numero) ? numero : 0);
 }
 
 function mostrarPeriodo(liquidacion) {
-  const mes = Number(liquidacion.mes)
-  const nombreMes = meses[mes - 1]
+  const mes = Number(liquidacion.mes);
+  const nombreMes = meses[mes - 1];
 
   if (!nombreMes || !liquidacion.anio) {
-    return 'Período sin identificar'
+    return "Período sin identificar";
   }
 
-  return `${nombreMes.charAt(0).toUpperCase()}${nombreMes.slice(1)} ${liquidacion.anio}`
+  return `${nombreMes.charAt(0).toUpperCase()}${nombreMes.slice(1)} ${liquidacion.anio}`;
 }
 
 function NeighborDashboard({ usuario, onLogout }) {
-  const [seccionActiva, setSeccionActiva] = useState('inicio')
-  const [liquidaciones, setLiquidaciones] = useState([])
-  const [cargandoExpensas, setCargandoExpensas] = useState(false)
-  const [errorExpensas, setErrorExpensas] = useState('')
-  const { accessToken } = useAuth()
+  const [seccionActiva, setSeccionActiva] = useState("inicio");
+  const [liquidaciones, setLiquidaciones] = useState([]);
+  const [unidades, setUnidades] = useState([]);
+  const [consorcios, setConsorcios] = useState([]);
+  const [cargandoExpensas, setCargandoExpensas] = useState(false);
+  const [errorExpensas, setErrorExpensas] = useState("");
+  const { accessToken } = useAuth();
 
   const seccionActual = secciones.find(
-    (seccion) => seccion.id === seccionActiva
-  )
+    (seccion) => seccion.id === seccionActiva,
+  );
 
   useEffect(() => {
-    if (seccionActiva !== 'expensas') return
+    if (seccionActiva !== "expensas") return;
 
-    let activo = true
+    let activo = true;
 
     async function cargarLiquidaciones() {
       if (!accessToken) {
-        setErrorExpensas('No se encontró una sesión activa. Volvé a iniciar sesión.')
-        return
+        setErrorExpensas(
+          "No se encontró una sesión activa. Volvé a iniciar sesión.",
+        );
+        return;
       }
 
-      setCargandoExpensas(true)
-      setErrorExpensas('')
+      setCargandoExpensas(true);
+      setErrorExpensas("");
 
       try {
-        const respuesta = await obtenerLiquidaciones(accessToken)
-        const resultados = Array.isArray(respuesta)
-          ? respuesta
-          : respuesta.results ?? []
+        const [respuestaLiquidaciones, respuestaUnidades, respuestaConsorcios] =
+          await Promise.all([
+            obtenerLiquidaciones(accessToken),
+            obtenerUnidades(accessToken),
+            obtenerConsorcios(accessToken),
+          ]);
+
+        const resultadosLiquidaciones = Array.isArray(respuestaLiquidaciones)
+          ? respuestaLiquidaciones
+          : (respuestaLiquidaciones?.results ?? []);
+
+        const resultadosUnidades = Array.isArray(respuestaUnidades)
+          ? respuestaUnidades
+          : (respuestaUnidades?.results ?? []);
+
+        const resultadosConsorcios = Array.isArray(respuestaConsorcios)
+          ? respuestaConsorcios
+          : (respuestaConsorcios?.results ?? []);
 
         if (activo) {
-          setLiquidaciones(resultados)
+          setLiquidaciones(resultadosLiquidaciones);
+          setUnidades(resultadosUnidades);
+          setConsorcios(resultadosConsorcios);
         }
       } catch (error) {
         if (activo) {
           setErrorExpensas(
-            error.message || 'No se pudieron cargar las liquidaciones.'
-          )
+            error.message || "No se pudieron cargar las liquidaciones.",
+          );
         }
       } finally {
         if (activo) {
-          setCargandoExpensas(false)
+          setCargandoExpensas(false);
         }
       }
     }
 
-    cargarLiquidaciones()
+    cargarLiquidaciones();
 
     return () => {
-      activo = false
-    }
-  }, [accessToken, seccionActiva])
+      activo = false;
+    };
+  }, [accessToken, seccionActiva]);
 
   function renderizarExpensas() {
     if (cargandoExpensas) {
@@ -108,7 +142,7 @@ function NeighborDashboard({ usuario, onLogout }) {
           <span className="neighbor-loading-spinner" aria-hidden="true" />
           <p>Estamos cargando tus liquidaciones...</p>
         </div>
-      )
+      );
     }
 
     if (errorExpensas) {
@@ -117,38 +151,37 @@ function NeighborDashboard({ usuario, onLogout }) {
           <strong>No pudimos cargar tus expensas</strong>
           <p>{errorExpensas}</p>
         </div>
-      )
+      );
     }
 
     if (liquidaciones.length === 0) {
       return (
         <div className="neighbor-expensas-message">
-          <span className="neighbor-expensas-empty-icon" aria-hidden="true">$</span>
+          <span className="neighbor-expensas-empty-icon" aria-hidden="true">
+            $
+          </span>
           <strong>Todavía no hay liquidaciones disponibles</strong>
           <p>
-            Cuando se generen las liquidaciones de tu consorcio,
-            vas a poder consultarlas desde esta sección.
+            Cuando se generen las liquidaciones de tu consorcio, vas a poder
+            consultarlas desde esta sección.
           </p>
         </div>
-      )
+      );
     }
 
     return (
       <div className="neighbor-liquidaciones-list">
         {liquidaciones.map((liquidacion) => {
-          const estado = String(liquidacion.estado ?? '').toLowerCase()
+          const estado = String(liquidacion.estado ?? "").toLowerCase();
           const estadoTexto =
-            estado === 'cerrada'
-              ? 'Cerrada'
-              : estado === 'abierta'
-                ? 'Abierta'
-                : estado || 'Sin estado'
+            estado === "cerrada"
+              ? "Cerrada"
+              : estado === "abierta"
+                ? "Abierta"
+                : estado || "Sin estado";
 
           return (
-            <article
-              className="neighbor-liquidacion-card"
-              key={liquidacion.id}
-            >
+            <article className="neighbor-liquidacion-card" key={liquidacion.id}>
               <div className="neighbor-liquidacion-header">
                 <div>
                   <span className="neighbor-eyebrow">LIQUIDACIÓN</span>
@@ -172,14 +205,41 @@ function NeighborDashboard({ usuario, onLogout }) {
                     </thead>
                     <tbody>
                       {liquidacion.detalles.map((detalle) => {
-                        const unidad =
-                          typeof detalle.unidad === 'object'
+                        const unidadId =
+                          typeof detalle.unidad === "object"
                             ? detalle.unidad?.id
-                            : detalle.unidad
+                            : detalle.unidad;
+
+                        const unidad = unidades.find(
+                          (item) => Number(item.id) === Number(unidadId),
+                        );
+
+                        const consorcioId = unidad?.consorcio;
+                        const consorcio = consorcios.find(
+                          (item) =>
+                            Number(item.id) ===
+                            Number(
+                              typeof consorcioId === "object"
+                                ? consorcioId?.id
+                                : consorcioId,
+                            ),
+                        );
+
+                        const identificacionUnidad = unidad
+                          ? `Piso ${unidad.piso} · Departamento ${unidad.departamento}`
+                          : `Unidad ${unidadId ?? "—"}`;
+
+                        const nombreConsorcio =
+                          consorcio?.nombre || "Consorcio no identificado";
 
                         return (
                           <tr key={detalle.id}>
-                            <td>Unidad {unidad ?? '—'}</td>
+                            <td>
+                              <strong>{identificacionUnidad}</strong>
+                              <small className="neighbor-unit-consorcio">
+                                {nombreConsorcio}
+                              </small>
+                            </td>
                             <td className="neighbor-amount">
                               {mostrarImporte(detalle.total_a_pagar)}
                             </td>
@@ -190,7 +250,7 @@ function NeighborDashboard({ usuario, onLogout }) {
                               {mostrarImporte(detalle.saldo_pendiente)}
                             </td>
                           </tr>
-                        )
+                        );
                       })}
                     </tbody>
                   </table>
@@ -202,23 +262,29 @@ function NeighborDashboard({ usuario, onLogout }) {
                         key={detalle.id}
                       >
                         <span>
-                          Detalle de unidad{' '}
-                          {typeof detalle.unidad === 'object'
+                          Detalle de unidad{" "}
+                          {typeof detalle.unidad === "object"
                             ? detalle.unidad?.id
                             : detalle.unidad}
                         </span>
                         <div>
                           <span>
-                            Saldo anterior:{' '}
-                            <strong>{mostrarImporte(detalle.saldo_anterior)}</strong>
+                            Saldo anterior:{" "}
+                            <strong>
+                              {mostrarImporte(detalle.saldo_anterior)}
+                            </strong>
                           </span>
                           <span>
-                            Cargo del período:{' '}
-                            <strong>{mostrarImporte(detalle.cargo_periodo)}</strong>
+                            Cargo del período:{" "}
+                            <strong>
+                              {mostrarImporte(detalle.cargo_periodo)}
+                            </strong>
                           </span>
                           <span>
-                            Saldo a favor:{' '}
-                            <strong>{mostrarImporte(detalle.saldo_a_favor)}</strong>
+                            Saldo a favor:{" "}
+                            <strong>
+                              {mostrarImporte(detalle.saldo_a_favor)}
+                            </strong>
                           </span>
                         </div>
                       </div>
@@ -231,10 +297,10 @@ function NeighborDashboard({ usuario, onLogout }) {
                 </p>
               )}
             </article>
-          )
+          );
         })}
       </div>
-    )
+    );
   }
 
   return (
@@ -252,10 +318,10 @@ function NeighborDashboard({ usuario, onLogout }) {
               key={seccion.id}
               type="button"
               className={`neighbor-nav-item ${
-                seccionActiva === seccion.id ? 'active' : ''
+                seccionActiva === seccion.id ? "active" : ""
               }`}
               onClick={() => setSeccionActiva(seccion.id)}
-              aria-current={seccionActiva === seccion.id ? 'page' : undefined}
+              aria-current={seccionActiva === seccion.id ? "page" : undefined}
             >
               <span className="neighbor-nav-icon" aria-hidden="true">
                 {seccion.simbolo}
@@ -277,11 +343,7 @@ function NeighborDashboard({ usuario, onLogout }) {
             </div>
           </div>
 
-          <button
-            className="neighbor-logout"
-            type="button"
-            onClick={onLogout}
-          >
+          <button className="neighbor-logout" type="button" onClick={onLogout}>
             <span aria-hidden="true">↪</span>
             Cerrar sesión
           </button>
@@ -311,15 +373,17 @@ function NeighborDashboard({ usuario, onLogout }) {
         </header>
 
         <div className="neighbor-content">
-          {seccionActiva === 'inicio' ? (
+          {seccionActiva === "inicio" ? (
             <>
               <div className="neighbor-welcome">
                 <div className="neighbor-welcome-content">
-                  <span className="neighbor-eyebrow">TU ESPACIO EN CONSORCIO360</span>
+                  <span className="neighbor-eyebrow">
+                    TU ESPACIO EN CONSORCIO360
+                  </span>
                   <h1>¡Hola, {usuario.first_name}!</h1>
                   <p>
-                    Toda la información de tu consorcio, más cerca y en un
-                    solo lugar.
+                    Toda la información de tu consorcio, más cerca y en un solo
+                    lugar.
                   </p>
                 </div>
                 <div className="neighbor-welcome-decoration" aria-hidden="true">
@@ -337,7 +401,7 @@ function NeighborDashboard({ usuario, onLogout }) {
 
               <div className="neighbor-module-grid">
                 {secciones
-                  .filter((seccion) => seccion.id !== 'inicio')
+                  .filter((seccion) => seccion.id !== "inicio")
                   .map((seccion) => (
                     <ModuleCard
                       key={seccion.id}
@@ -345,17 +409,17 @@ function NeighborDashboard({ usuario, onLogout }) {
                       symbol={seccion.simbolo}
                       title={seccion.nombre}
                       description={
-                        seccion.id === 'expensas'
-                          ? 'Consultá tus liquidaciones'
-                          : seccion.id === 'pagos'
-                            ? 'Revisá tus pagos registrados'
-                            : seccion.id === 'mantenimientos'
-                              ? 'Conocé las tareas y novedades'
-                              : seccion.id === 'reuniones'
-                                ? 'Enterate de las reuniones'
-                                : seccion.id === 'consorcio'
-                              ? 'Consultá los datos de tu edificio y unidad'
-                              : 'Consultá tus datos personales'
+                        seccion.id === "expensas"
+                          ? "Consultá tus liquidaciones"
+                          : seccion.id === "pagos"
+                            ? "Revisá tus pagos registrados"
+                            : seccion.id === "mantenimientos"
+                              ? "Conocé las tareas y novedades"
+                              : seccion.id === "reuniones"
+                                ? "Enterate de las reuniones"
+                                : seccion.id === "consorcio"
+                                  ? "Consultá los datos de tu edificio y unidad"
+                                  : "Consultá tus datos personales"
                       }
                       onClick={() => setSeccionActiva(seccion.id)}
                     />
@@ -363,21 +427,25 @@ function NeighborDashboard({ usuario, onLogout }) {
               </div>
 
               <div className="neighbor-note">
-                <span className="neighbor-note-symbol" aria-hidden="true">✦</span>
+                <span className="neighbor-note-symbol" aria-hidden="true">
+                  ✦
+                </span>
                 <div>
                   <strong>Una comunidad más conectada</strong>
                   <p>
-                    Desde este espacio vas a poder consultar la información
-                    de tu unidad y seguir las novedades de tu consorcio.
+                    Desde este espacio vas a poder consultar la información de
+                    tu unidad y seguir las novedades de tu consorcio.
                   </p>
                 </div>
               </div>
             </>
-          ) : seccionActiva === 'expensas' ? (
+          ) : seccionActiva === "expensas" ? (
             <section className="neighbor-expensas-section">
               <div className="neighbor-section-heading">
                 <div>
-                  <span className="neighbor-eyebrow">INFORMACIÓN ECONÓMICA</span>
+                  <span className="neighbor-eyebrow">
+                    INFORMACIÓN ECONÓMICA
+                  </span>
                   <h1>Mis expensas</h1>
                   <p>Consultá tus liquidaciones y el estado de tus importes.</p>
                 </div>
@@ -385,15 +453,15 @@ function NeighborDashboard({ usuario, onLogout }) {
 
               {renderizarExpensas()}
             </section>
-          ) : seccionActiva === 'pagos' ? (
+          ) : seccionActiva === "pagos" ? (
             <PaymentSection />
-          ) : seccionActiva === 'mantenimientos' ? (
+          ) : seccionActiva === "mantenimientos" ? (
             <NeighborMaintenanceSection />
-          ) : seccionActiva === 'reuniones' ? (
+          ) : seccionActiva === "reuniones" ? (
             <NeighborMeetingsSection />
-          ) : seccionActiva === 'consorcio' ? (
+          ) : seccionActiva === "consorcio" ? (
             <NeighborConsorcioSection />
-          ) : seccionActiva === 'perfil' ? (
+          ) : seccionActiva === "perfil" ? (
             <NeighborProfileSection />
           ) : (
             <div className="neighbor-placeholder">
@@ -409,7 +477,7 @@ function NeighborDashboard({ usuario, onLogout }) {
               <button
                 className="neighbor-back-button"
                 type="button"
-                onClick={() => setSeccionActiva('inicio')}
+                onClick={() => setSeccionActiva("inicio")}
               >
                 Volver al inicio
               </button>
@@ -423,16 +491,7 @@ function NeighborDashboard({ usuario, onLogout }) {
         </footer>
       </section>
     </main>
-  )
+  );
 }
 
-export default NeighborDashboard
-
-
-
-
-
-
-
-
-
+export default NeighborDashboard;

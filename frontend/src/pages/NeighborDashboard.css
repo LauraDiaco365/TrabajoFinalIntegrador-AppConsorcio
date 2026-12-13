@@ -951,4 +951,86 @@
   .neighbor-welcome {
     background-position: center, 62% center;
   }
+
+  .neighbor-expensas-table td:first-child strong {
+  display: block;
+  color: #365d52;
+}
+
+.neighbor-unit-consorcio {
+  display: block;
+  margin-top: 4px;
+  color: #788b82;
+  font-size: 11px;
+}
+
+@media (max-width: 650px) {
+  .neighbor-table-wrapper {
+    overflow: visible;
+  }
+
+  .neighbor-expensas-table {
+    display: block;
+    min-width: 0;
+  }
+
+  .neighbor-expensas-table thead {
+    display: none;
+  }
+
+  .neighbor-expensas-table tbody {
+    display: grid;
+    gap: 10px;
+  }
+
+  .neighbor-expensas-table tbody tr {
+    display: grid;
+    padding: 8px 12px;
+    border: 1px solid #e1eae5;
+    border-radius: 10px;
+    background: #fff;
+  }
+
+  .neighbor-expensas-table td,
+  .neighbor-expensas-table td:not(:first-child) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 2px;
+    border-bottom: 1px solid #edf1ee;
+    text-align: right;
+    white-space: normal;
+  }
+
+  .neighbor-expensas-table td:first-child {
+    display: block;
+    text-align: left;
+  }
+
+  .neighbor-expensas-table td:last-child {
+    border-bottom: 0;
+  }
+
+  .neighbor-expensas-table td:nth-child(2)::before {
+    content: "Total a pagar";
+  }
+
+  .neighbor-expensas-table td:nth-child(3)::before {
+    content: "Pagado";
+  }
+
+  .neighbor-expensas-table td:nth-child(4)::before {
+    content: "Pendiente";
+  }
+
+  .neighbor-expensas-table td:nth-child(2)::before,
+  .neighbor-expensas-table td:nth-child(3)::before,
+  .neighbor-expensas-table td:nth-child(4)::before {
+    color: #52665d;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: left;
+  }
+}
 }

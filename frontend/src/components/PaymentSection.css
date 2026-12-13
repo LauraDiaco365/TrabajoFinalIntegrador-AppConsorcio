@@ -277,4 +277,104 @@
   .payment-form-card {
     padding: 18px;
   }
+
+  /* Historial de pagos: más información sin perder datos en móvil */
+.payment-item-info {
+  min-width: 0;
+}
+
+.payment-item-info span {
+  overflow-wrap: anywhere;
+}
+
+/* Tabla de saldos: conserva el diseño de escritorio y se adapta al móvil */
+@media (max-width: 700px) {
+  .payment-table-wrapper {
+    overflow: visible;
+    border: 0;
+    background: transparent;
+  }
+
+  .payment-balance-table {
+    min-width: 0;
+    display: block;
+    border: 0;
+  }
+
+  .payment-balance-table thead {
+    display: none;
+  }
+
+  .payment-balance-table tbody {
+    display: grid;
+    gap: 12px;
+  }
+
+  .payment-balance-table tbody tr {
+    display: grid;
+    padding: 8px 12px;
+    border: 1px solid #d5ded8;
+    border-radius: 10px;
+    background: #fff;
+  }
+
+  .payment-balance-table tbody tr:nth-child(even) {
+    background: #fff;
+  }
+
+  .payment-balance-table tbody td,
+  .payment-balance-table tbody td:first-child,
+  .payment-balance-table tbody td:not(:first-child) {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 9px 2px;
+    border: 0;
+    border-bottom: 1px solid #edf1ee;
+    text-align: right;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .payment-balance-table tbody td:last-child {
+    border-bottom: 0;
+  }
+
+  .payment-balance-table tbody td::before {
+    flex: 0 0 42%;
+    color: #40564b;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: left;
+  }
+
+  .payment-balance-table tbody td:nth-child(1)::before {
+    content: "Consorcio";
+  }
+
+  .payment-balance-table tbody td:nth-child(2)::before {
+    content: "Período";
+  }
+
+  .payment-balance-table tbody td:nth-child(3)::before {
+    content: "Unidad";
+  }
+
+  .payment-balance-table tbody td:nth-child(4)::before {
+    content: "Total a pagar";
+  }
+
+  .payment-balance-table tbody td:nth-child(5)::before {
+    content: "Pagado";
+  }
+
+  .payment-balance-table tbody td:nth-child(6)::before {
+    content: "Saldo pendiente";
+  }
+
+  .payment-balance-table tbody td:nth-child(7)::before {
+    content: "Saldo a favor";
+  }
+}
 }

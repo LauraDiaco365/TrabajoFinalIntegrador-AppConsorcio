@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
-import { useAuth } from '../context/AuthContext'
+import { useCallback, useEffect, useState } from "react";
+import { useAuth } from "../context/AuthContext";
 import {
   obtenerConsorcios,
   obtenerUnidades,
@@ -8,223 +8,250 @@ import {
   obtenerLiquidaciones,
   crearLiquidacion,
   cerrarLiquidacion,
-} from '../services/api'
-import AdminPaymentSection from './AdminPaymentSection'
-import './AdminEconomySection.css'
+  obtenerPagos,
+} from "../services/api";
+import AdminPaymentSection from "./AdminPaymentSection";
+import "./AdminEconomySection.css";
 
 function listaDe(data) {
-  return Array.isArray(data) ? data : data?.results ?? []
+  return Array.isArray(data) ? data : (data?.results ?? []);
 }
 
 function importe(valor) {
-  return new Intl.NumberFormat('es-AR', {
-    style: 'currency',
-    currency: 'ARS',
-  }).format(Number(valor) || 0)
+  return new Intl.NumberFormat("es-AR", {
+    style: "currency",
+    currency: "ARS",
+  }).format(Number(valor) || 0);
 }
 
 function fechaCierre(mes, anio) {
-  return new Date(Number(anio), Number(mes), 0)
+  return new Date(Number(anio), Number(mes), 0);
 }
 
 function formatoFecha(fecha) {
-  return fecha.toLocaleDateString('es-AR', {
-    day: '2-digit',
-    month: 'long',
-    year: 'numeric',
-  })
+  return fecha.toLocaleDateString("es-AR", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  });
 }
 
 function AdminEconomySection() {
-  const { accessToken } = useAuth()
+  const { accessToken } = useAuth();
 
-  const [pestana, setPestana] = useState('gastos')
-  const [consorcios, setConsorcios] = useState([])
-  const [unidades, setUnidades] = useState([])
-  const [gastos, setGastos] = useState([])
-  const [liquidaciones, setLiquidaciones] = useState([])
-  const [cargando, setCargando] = useState(true)
-  const [guardando, setGuardando] = useState(false)
-  const [error, setError] = useState('')
-  const [mensaje, setMensaje] = useState('')
+  const [pestana, setPestana] = useState("gastos");
+  const [consorcios, setConsorcios] = useState([]);
+  const [unidades, setUnidades] = useState([]);
+  const [gastos, setGastos] = useState([]);
+  const [liquidaciones, setLiquidaciones] = useState([]);
+  const [pagos, setPagos] = useState([]);
+  const [cargando, setCargando] = useState(true);
+  const [guardando, setGuardando] = useState(false);
+  const [error, setError] = useState("");
+  const [mensaje, setMensaje] = useState("");
 
   const [gasto, setGasto] = useState({
-    consorcio: '',
-    descripcion: '',
-    monto: '',
+    consorcio: "",
+    descripcion: "",
+    monto: "",
     fecha: new Date().toISOString().slice(0, 10),
-    tipo: 'ordinario',
-  })
+    tipo: "ordinario",
+  });
 
   const [liquidacion, setLiquidacion] = useState({
-    consorcio: '',
+    consorcio: "",
     mes: String(new Date().getMonth() + 1),
     anio: String(new Date().getFullYear()),
-  })
+  });
 
   const cargarDatos = useCallback(async () => {
-    if (!accessToken) return
+    if (!accessToken) return;
 
-    setCargando(true)
-    setError('')
+    setCargando(true);
+    setError("");
 
     try {
-      const [
-        consorciosData,
-        unidadesData,
-        gastosData,
-        liquidacionesData,
-      ] = await Promise.all([
-        obtenerConsorcios(accessToken),
-        obtenerUnidades(accessToken),
-        obtenerGastos(accessToken),
-        obtenerLiquidaciones(accessToken),
-      ])
+      function obtenerId(valor) {
+        if (valor && typeof valor === "object") {
+          return valor.id;
+        }
 
-      setConsorcios(listaDe(consorciosData))
-      setUnidades(listaDe(unidadesData))
-      setGastos(listaDe(gastosData))
-      setLiquidaciones(listaDe(liquidacionesData))
+        return valor;
+      }
+
+      function totalSaldoAFavor(item) {
+        if (item.estado !== "cerrada" || !Array.isArray(item.detalles))
+          return 0;
+
+        return item.detalles.reduce(
+          (total, detalle) => total + Number(detalle.credito_restante || 0),
+          0,
+        );
+      }
+
+      function totalRecaudado(item) {
+        return pagos
+          .filter((pago) => {
+            const liquidacionId = obtenerId(pago.liquidacion);
+
+            return (
+              Number(liquidacionId) === Number(item.id) &&
+              String(pago.estado).toLowerCase() === "confirmado"
+            );
+          })
+          .reduce((total, pago) => total + Number(pago.monto || 0), 0);
+      }
+
+      const totalRecaudadoGeneral = liquidaciones.reduce(
+        (total, item) => total + totalRecaudado(item),
+        0,
+      );
+
+      const liquidacionYaExiste = liquidaciones.some(
+        (item) =>
+          Number(obtenerId(item.consorcio)) === Number(liquidacion.consorcio) &&
+          Number(item.mes) === Number(liquidacion.mes) &&
+          Number(item.anio) === Number(liquidacion.anio),
+      );
     } catch (err) {
-      setError(err.message || 'No se pudieron cargar los datos económicos.')
+      setError(err.message || "No se pudieron cargar los datos económicos.");
     } finally {
-      setCargando(false)
+      setCargando(false);
     }
-  }, [accessToken])
+  }, [accessToken]);
 
   useEffect(() => {
-    cargarDatos()
-  }, [cargarDatos])
+    cargarDatos();
+  }, [cargarDatos]);
 
   function nombreConsorcio(id) {
     return (
-      consorcios.find(
-        (item) => Number(item.id) === Number(id)
-      )?.nombre ?? `Consorcio ${id}`
-    )
+      consorcios.find((item) => Number(item.id) === Number(id))?.nombre ??
+      `Consorcio ${id}`
+    );
   }
 
   function nombreUnidad(id) {
-    const unidad = unidades.find(
-      (item) => Number(item.id) === Number(id)
-    )
+    const unidad = unidades.find((item) => Number(item.id) === Number(id));
 
-    if (!unidad) return `Unidad ${id}`
+    if (!unidad) return `Unidad ${id}`;
 
-    return `Piso ${unidad.piso} · Departamento ${unidad.departamento}`
+    return `Piso ${unidad.piso} · Departamento ${unidad.departamento}`;
   }
 
   function totalEstimado(item) {
-    const periodo = `${item.anio}-${String(item.mes).padStart(2, '0')}`
+    const periodo = `${item.anio}-${String(item.mes).padStart(2, "0")}`;
 
     return gastos
       .filter((gastoItem) => {
         const correspondeAlPeriodo =
           Number(gastoItem.consorcio) === Number(item.consorcio) &&
-          gastoItem.fecha?.startsWith(periodo)
+          gastoItem.fecha?.startsWith(periodo);
 
         const disponibleParaLiquidacion =
           gastoItem.liquidacion == null ||
-          Number(gastoItem.liquidacion) === Number(item.id)
+          Number(gastoItem.liquidacion) === Number(item.id);
 
-        return correspondeAlPeriodo && disponibleParaLiquidacion
+        return correspondeAlPeriodo && disponibleParaLiquidacion;
       })
-      .reduce(
-        (total, gastoItem) => total + Number(gastoItem.monto || 0),
-        0
-      )
+      .reduce((total, gastoItem) => total + Number(gastoItem.monto || 0), 0);
   }
 
   const unidadesDelConsorcio = unidades.filter(
-    (unidad) => Number(unidad.consorcio) === Number(liquidacion.consorcio)
-  )
+    (unidad) => Number(unidad.consorcio) === Number(liquidacion.consorcio),
+  );
 
   const porcentajeTotal = unidadesDelConsorcio.reduce(
     (total, unidad) => total + Number(unidad.porcentaje_fiscal || 0),
-    0
-  )
+    0,
+  );
 
   async function guardarGasto(event) {
-    event.preventDefault()
-    setError('')
-    setMensaje('')
-    setGuardando(true)
+    event.preventDefault();
+    setError("");
+    setMensaje("");
+    setGuardando(true);
 
     try {
       await crearGasto(accessToken, {
         ...gasto,
         consorcio: Number(gasto.consorcio),
         monto: gasto.monto,
-      })
+      });
 
-      setMensaje('El gasto se registró correctamente.')
+      setMensaje("El gasto se registró correctamente.");
       setGasto((actual) => ({
         ...actual,
-        descripcion: '',
-        monto: '',
-      }))
+        descripcion: "",
+        monto: "",
+      }));
 
-      await cargarDatos()
+      await cargarDatos();
     } catch (err) {
-      setError(err.message || 'No se pudo registrar el gasto.')
+      setError(err.message || "No se pudo registrar el gasto.");
     } finally {
-      setGuardando(false)
+      setGuardando(false);
     }
   }
 
   async function guardarLiquidacion(event) {
-    event.preventDefault()
-    setError('')
-    setMensaje('')
-
+    event.preventDefault();
+    setError("");
+    setMensaje("");
+    if (liquidacionYaExiste) {
+      setError(
+        "Ya existe una liquidación para ese consorcio y período. No se puede generar otra.",
+      );
+      return;
+    }
     if (Math.abs(porcentajeTotal - 100) > 0.001) {
       setError(
-        `Los porcentajes fiscales de las unidades suman ${porcentajeTotal.toFixed(2)}%. Deben sumar exactamente 100% para generar la liquidación.`
-      )
-      return
+        `Los porcentajes fiscales de las unidades suman ${porcentajeTotal.toFixed(2)}%. Deben sumar exactamente 100% para generar la liquidación.`,
+      );
+      return;
     }
 
-    setGuardando(true)
+    setGuardando(true);
 
     try {
       await crearLiquidacion(accessToken, {
         consorcio: Number(liquidacion.consorcio),
         mes: Number(liquidacion.mes),
         anio: Number(liquidacion.anio),
-      })
+      });
 
       setMensaje(
-        'La liquidación se creó correctamente. Ahora podés revisar y cerrar el período.'
-      )
-      await cargarDatos()
+        "La liquidación se creó correctamente. Ahora podés revisar y cerrar el período.",
+      );
+      await cargarDatos();
     } catch (err) {
-      setError(err.message || 'No se pudo crear la liquidación.')
+      setError(err.message || "No se pudo crear la liquidación.");
     } finally {
-      setGuardando(false)
+      setGuardando(false);
     }
   }
 
   async function gestionarCierre(item) {
     const confirmar = window.confirm(
-      `¿Querés cerrar la liquidación ${item.mes}/${item.anio}? Una vez cerrada no se podrá modificar.`
-    )
+      `¿Querés cerrar la liquidación ${item.mes}/${item.anio}? Una vez cerrada no se podrá modificar.`,
+    );
 
-    if (!confirmar) return
+    if (!confirmar) return;
 
-    setError('')
-    setMensaje('')
-    setGuardando(true)
+    setError("");
+    setMensaje("");
+    setGuardando(true);
 
     try {
-      await cerrarLiquidacion(accessToken, item.id)
+      await cerrarLiquidacion(accessToken, item.id);
       setMensaje(
-        `La liquidación ${item.mes}/${item.anio} se cerró correctamente.`
-      )
-      await cargarDatos()
+        `La liquidación ${item.mes}/${item.anio} se cerró correctamente.`,
+      );
+      await cargarDatos();
     } catch (err) {
-      setError(err.message || 'No se pudo cerrar la liquidación.')
+      setError(err.message || "No se pudo cerrar la liquidación.");
     } finally {
-      setGuardando(false)
+      setGuardando(false);
     }
   }
 
@@ -243,24 +270,24 @@ function AdminEconomySection() {
       <nav className="economy-tabs" aria-label="Secciones de economía">
         <button
           type="button"
-          className={pestana === 'gastos' ? 'active' : ''}
-          onClick={() => setPestana('gastos')}
+          className={pestana === "gastos" ? "active" : ""}
+          onClick={() => setPestana("gastos")}
         >
           Gastos
         </button>
 
         <button
           type="button"
-          className={pestana === 'liquidaciones' ? 'active' : ''}
-          onClick={() => setPestana('liquidaciones')}
+          className={pestana === "liquidaciones" ? "active" : ""}
+          onClick={() => setPestana("liquidaciones")}
         >
           Liquidaciones
         </button>
 
         <button
           type="button"
-          className={pestana === 'pagos' ? 'active' : ''}
-          onClick={() => setPestana('pagos')}
+          className={pestana === "pagos" ? "active" : ""}
+          onClick={() => setPestana("pagos")}
         >
           Pagos
         </button>
@@ -278,11 +305,11 @@ function AdminEconomySection() {
         </p>
       )}
 
-      {pestana === 'pagos' ? (
+      {pestana === "pagos" ? (
         <AdminPaymentSection />
       ) : cargando ? (
         <p className="management-empty">Cargando información económica...</p>
-      ) : pestana === 'gastos' ? (
+      ) : pestana === "gastos" ? (
         <>
           <div className="management-panel">
             <div className="management-panel-heading">
@@ -384,7 +411,7 @@ function AdminEconomySection() {
                     type="submit"
                     disabled={guardando}
                   >
-                    {guardando ? 'Guardando...' : 'Registrar gasto'}
+                    {guardando ? "Guardando..." : "Registrar gasto"}
                   </button>
                 </div>
               </form>
@@ -431,9 +458,9 @@ function AdminEconomySection() {
                       <td>{nombreConsorcio(item.consorcio)}</td>
                       <td>{item.descripcion}</td>
                       <td>
-                        {item.tipo === 'extraordinario'
-                          ? 'Extraordinario'
-                          : 'Ordinario'}
+                        {item.tipo === "extraordinario"
+                          ? "Extraordinario"
+                          : "Ordinario"}
                       </td>
                       <td>{importe(item.monto)}</td>
                     </tr>
@@ -458,10 +485,7 @@ function AdminEconomySection() {
                 Primero necesitás registrar un consorcio.
               </p>
             ) : (
-              <form
-                className="management-form"
-                onSubmit={guardarLiquidacion}
-              >
+              <form className="management-form" onSubmit={guardarLiquidacion}>
                 <label>
                   Consorcio
                   <select
@@ -497,10 +521,9 @@ function AdminEconomySection() {
                   >
                     {Array.from({ length: 12 }, (_, index) => (
                       <option key={index + 1} value={index + 1}>
-                        {new Date(2000, index, 1).toLocaleDateString(
-                          'es-AR',
-                          { month: 'long' }
-                        )}
+                        {new Date(2000, index, 1).toLocaleDateString("es-AR", {
+                          month: "long",
+                        })}
                       </option>
                     ))}
                   </select>
@@ -527,14 +550,23 @@ function AdminEconomySection() {
                   <div className="economy-percentage-info">
                     <strong>Porcentajes fiscales del consorcio</strong>
                     <span>
-                      {unidadesDelConsorcio.length} unidades · Total:{' '}
+                      {unidadesDelConsorcio.length} unidades · Total:{" "}
                       {porcentajeTotal.toFixed(2)}%
                     </span>
                     <span>
                       {Math.abs(porcentajeTotal - 100) < 0.001
-                        ? 'Los porcentajes están completos.'
-                        : 'Los porcentajes deben sumar 100% para generar la liquidación.'}
+                        ? "Los porcentajes están completos."
+                        : "Los porcentajes deben sumar 100% para generar la liquidación."}
                     </span>
+                  </div>
+                )}
+                {liquidacionYaExiste && (
+                  <div
+                    className="management-alert management-alert-error"
+                    role="alert"
+                  >
+                    Ya existe una liquidación para el consorcio y período
+                    seleccionados.
                   </div>
                 )}
 
@@ -542,9 +574,11 @@ function AdminEconomySection() {
                   <button
                     className="management-button"
                     type="submit"
-                    disabled={guardando || !liquidacion.consorcio}
+                    disabled={
+                      guardando || !liquidacion.consorcio || liquidacionYaExiste
+                    }
                   >
-                    {guardando ? 'Procesando...' : 'Generar liquidación'}
+                    {guardando ? "Procesando..." : "Generar liquidación"}
                   </button>
                 </div>
               </form>
@@ -578,55 +612,74 @@ function AdminEconomySection() {
           ) : (
             <>
               <div className="economy-table-wrap">
-                <table className="economy-table">
+                <table className="economy-table economy-liquidations-table">
                   <thead>
                     <tr>
                       <th>Consorcio</th>
                       <th>Período</th>
-                      <th>Total</th>
+                      <th>Total liquidado</th>
+                      <th>Saldo a favor</th>
+                      <th>Total recaudado</th>
                       <th>Estado</th>
                       <th>Fecha de cierre</th>
                       <th>Acción</th>
                     </tr>
                   </thead>
+
                   <tbody>
                     {liquidaciones.map((item) => {
-                      const fecha = fechaCierre(item.mes, item.anio)
-                      const hoy = new Date()
-                      hoy.setHours(0, 0, 0, 0)
+                      const fecha = fechaCierre(item.mes, item.anio);
+                      const hoy = new Date();
+                      hoy.setHours(0, 0, 0, 0);
 
-                      const vencida = hoy >= fecha
+                      const vencida = hoy >= fecha;
+
                       const total =
-                        item.estado === 'cerrada'
+                        item.estado === "cerrada"
                           ? Number(item.monto_total)
-                          : totalEstimado(item)
+                          : totalEstimado(item);
+
+                      const saldoAFavor = totalSaldoAFavor(item);
+                      const recaudado = totalRecaudado(item);
 
                       return (
                         <tr key={item.id}>
                           <td>{nombreConsorcio(item.consorcio)}</td>
+
                           <td>
-                            {String(item.mes).padStart(2, '0')}/{item.anio}
+                            {String(item.mes).padStart(2, "0")}/{item.anio}
                           </td>
+
                           <td>{importe(total)}</td>
+
+                          <td className="economy-credit-cell">
+                            {saldoAFavor > 0
+                              ? `− ${importe(saldoAFavor)}`
+                              : importe(0)}
+                          </td>
+
+                          <td>{importe(recaudado)}</td>
+
                           <td>
-                            <span
-                              className={`economy-status ${item.estado}`}
-                            >
-                              {item.estado === 'cerrada'
-                                ? 'Cerrada'
-                                : 'Abierta'}
+                            <span className={`economy-status ${item.estado}`}>
+                              {item.estado === "cerrada"
+                                ? "Cerrada"
+                                : "Abierta"}
                             </span>
                           </td>
+
                           <td>
                             {formatoFecha(fecha)}
-                            {item.estado === 'abierta' && vencida && (
+
+                            {item.estado === "abierta" && vencida && (
                               <p className="management-alert management-alert-error">
                                 Cierre pendiente
                               </p>
                             )}
                           </td>
+
                           <td>
-                            {item.estado === 'abierta' ? (
+                            {item.estado === "abierta" ? (
                               <button
                                 type="button"
                                 className="management-button"
@@ -636,35 +689,42 @@ function AdminEconomySection() {
                                 Cerrar liquidación
                               </button>
                             ) : (
-                              'Finalizada'
+                              "Finalizada"
                             )}
                           </td>
                         </tr>
-                      )
+                      );
                     })}
                   </tbody>
+
+                  <tfoot>
+                    <tr>
+                      <td colSpan={4}>
+                        **Total recaudado (pagos confirmados)**
+                      </td>
+                      <td className="economy-total-collected">
+                        {importe(totalRecaudadoGeneral)}
+                      </td>
+                      <td colSpan={3}></td>
+                    </tr>
+                  </tfoot>
                 </table>
               </div>
 
               {liquidaciones
                 .filter(
                   (item) =>
-                    item.estado === 'cerrada' &&
-                    item.detalles?.length > 0
+                    item.estado === "cerrada" && item.detalles?.length > 0,
                 )
                 .map((item) => (
-                  <div
-                    className="management-panel"
-                    key={`detalle-${item.id}`}
-                  >
+                  <div className="management-panel" key={`detalle-${item.id}`}>
                     <div className="management-panel-heading">
                       <div>
                         <h2>
-                          Detalle por unidad –{' '}
-                          {nombreConsorcio(item.consorcio)}
+                          Detalle por unidad – {nombreConsorcio(item.consorcio)}
                         </h2>
                         <p>
-                          Período {String(item.mes).padStart(2, '0')}/
+                          Período {String(item.mes).padStart(2, "0")}/
                           {item.anio}
                         </p>
                       </div>
@@ -699,7 +759,7 @@ function AdminEconomySection() {
         </>
       )}
     </section>
-  )
+  );
 }
 
-export default AdminEconomySection
+export default AdminEconomySection;

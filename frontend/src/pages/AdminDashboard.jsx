@@ -148,7 +148,7 @@ function AdminDashboard({ usuario, onLogout }) {
               </div>
             </>
           ) : seccionActiva === 'consorcios' ? (
-            <AdminConsorciosSection />
+            <AdminConsorciosSection onNavigate={setSeccionActiva} />
           ) : seccionActiva === 'unidades' ? (
             <AdminUnitsSection />
           ) : seccionActiva === 'economia' ? (
