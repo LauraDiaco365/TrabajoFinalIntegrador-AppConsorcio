@@ -6,6 +6,7 @@ import {
   obtenerLiquidaciones,
   obtenerUnidades,
   obtenerConsorcios,
+  obtenerUsuarios,
   confirmarPago,
   rechazarPago,
 } from '../services/api'
@@ -41,10 +42,23 @@ function obtenerId(valor) {
   return valor
 }
 
+function obtenerNombreUsuario(usuario) {
+  if (!usuario) return 'Sin propietario'
+
+  const nombreCompleto = [
+    usuario.first_name,
+    usuario.last_name,
+  ].filter(Boolean).join(' ').trim()
+
+  return nombreCompleto || usuario.username || usuario.email || 'Sin propietario'
+}
+
 function obtenerNombreConsorcio(consorcio, mapaConsorcios) {
   const id = obtenerId(consorcio)
   const encontrado = mapaConsorcios.get(Number(id))
-  return encontrado?.nombre || encontrado?.name || consorcio?.nombre || `Consorcio ${id ?? '—'}`
+
+  return encontrado?.nombre || encontrado?.name ||
+    consorcio?.nombre || `Consorcio ${id ?? '—'}`
 }
 
 function obtenerNombreUnidad(unidad, mapaUnidades) {
@@ -53,19 +67,23 @@ function obtenerNombreUnidad(unidad, mapaUnidades) {
 
   if (!encontrada) return `Unidad ${id ?? '—'}`
 
-  const piso = encontrada.piso
-  const departamento = encontrada.departamento
-
-  if (piso !== undefined && departamento) {
-    return `Piso ${piso} - Depto. ${departamento}`
-  }
-
-  return encontrada.nombre || encontrada.identificador || `Unidad ${id}`
+  return `Piso ${encontrada.piso} · Departamento ${encontrada.departamento}`
 }
 
 function obtenerPeriodo(liquidacion) {
+  if (!liquidacion) return 'Sin liquidación'
+
   if (liquidacion.mes && liquidacion.anio) {
-    return `${String(liquidacion.mes).padStart(2, '0')}/${liquidacion.anio}`
+    const fecha = new Date(
+      Number(liquidacion.anio),
+      Number(liquidacion.mes) - 1,
+      1
+    )
+
+    return fecha.toLocaleDateString('es-AR', {
+      month: 'long',
+      year: 'numeric',
+    })
   }
 
   return liquidacion.periodo || '—'
@@ -87,6 +105,7 @@ function obtenerEstadoSaldo(detalle) {
   if (credito > 0) return { texto: 'A favor', clase: 'a-favor' }
   if (pendiente > 0 && pagado > 0) return { texto: 'Parcial', clase: 'parcial' }
   if (pendiente > 0) return { texto: 'Pendiente', clase: 'pendiente' }
+
   return { texto: 'Al día', clase: 'al-dia' }
 }
 
@@ -95,6 +114,7 @@ function etiquetaEstadoPago(estado) {
 
   if (valor === 'confirmado' || valor === 'confirmed') return 'Confirmado'
   if (valor === 'rechazado' || valor === 'rejected') return 'Rechazado'
+
   return 'Pendiente'
 }
 
@@ -105,6 +125,7 @@ function AdminPaymentSection() {
   const [liquidaciones, setLiquidaciones] = useState([])
   const [unidades, setUnidades] = useState([])
   const [consorcios, setConsorcios] = useState([])
+  const [usuarios, setUsuarios] = useState([])
 
   const [cargando, setCargando] = useState(true)
   const [procesando, setProcesando] = useState(null)
@@ -131,17 +152,20 @@ function AdminPaymentSection() {
         respuestaLiquidaciones,
         respuestaUnidades,
         respuestaConsorcios,
+        respuestaUsuarios,
       ] = await Promise.all([
         obtenerPagos(accessToken),
         obtenerLiquidaciones(accessToken),
         obtenerUnidades(accessToken),
         obtenerConsorcios(accessToken),
+        obtenerUsuarios(accessToken),
       ])
 
       setPagos(normalizarLista(respuestaPagos))
       setLiquidaciones(normalizarLista(respuestaLiquidaciones))
       setUnidades(normalizarLista(respuestaUnidades))
       setConsorcios(normalizarLista(respuestaConsorcios))
+      setUsuarios(normalizarLista(respuestaUsuarios))
     } catch (err) {
       setError(err.message || 'No se pudieron cargar los datos económicos.')
     } finally {
@@ -159,8 +183,18 @@ function AdminPaymentSection() {
   )
 
   const mapaConsorcios = useMemo(
-    () => new Map(consorcios.map((consorcio) => [Number(consorcio.id), consorcio])),
+    () => new Map(consorcios.map((item) => [Number(item.id), item])),
     [consorcios]
+  )
+
+  const mapaLiquidaciones = useMemo(
+    () => new Map(liquidaciones.map((item) => [Number(item.id), item])),
+    [liquidaciones]
+  )
+
+  const mapaUsuarios = useMemo(
+    () => new Map(usuarios.map((item) => [Number(item.id), item])),
+    [usuarios]
   )
 
   const filasSaldos = useMemo(() => {
@@ -170,15 +204,24 @@ function AdminPaymentSection() {
         : []
 
       return detalles.map((detalle) => {
-        const consorcioId = obtenerId(liquidacion.consorcio)
+        const unidadId = obtenerId(detalle.unidad)
+        const unidad = mapaUnidades.get(Number(unidadId))
+        const propietario = unidad
+          ? mapaUsuarios.get(Number(obtenerId(unidad.propietario)))
+          : null
+
         const estado = obtenerEstadoSaldo(detalle)
 
         return {
-          id: `${liquidacion.id}-${obtenerId(detalle.unidad)}`,
-          consorcioId: String(consorcioId ?? ''),
-          consorcio: obtenerNombreConsorcio(liquidacion.consorcio, mapaConsorcios),
+          id: `${liquidacion.id}-${unidadId}`,
+          consorcioId: String(obtenerId(liquidacion.consorcio) ?? ''),
+          consorcio: obtenerNombreConsorcio(
+            liquidacion.consorcio,
+            mapaConsorcios
+          ),
           periodo: obtenerPeriodo(liquidacion),
           unidad: obtenerNombreUnidad(detalle.unidad, mapaUnidades),
+          propietario: obtenerNombreUsuario(propietario),
           total: Number(detalle.total_a_pagar) || 0,
           pagado: Number(detalle.monto_pagado) || 0,
           pendiente: Number(detalle.saldo_pendiente) || 0,
@@ -188,12 +231,12 @@ function AdminPaymentSection() {
         }
       })
     }).sort((a, b) => {
-      const comparacionConsorcio = a.consorcio.localeCompare(b.consorcio)
-      if (comparacionConsorcio !== 0) return comparacionConsorcio
+      const comparacion = a.consorcio.localeCompare(b.consorcio)
+      if (comparacion !== 0) return comparacion
 
       return clavePeriodo(b.periodo) - clavePeriodo(a.periodo)
     })
-  }, [liquidaciones, mapaUnidades, mapaConsorcios])
+  }, [liquidaciones, mapaUnidades, mapaConsorcios, mapaUsuarios])
 
   const opcionesConsorcio = useMemo(() => {
     const unicos = new Map()
@@ -212,7 +255,7 @@ function AdminPaymentSection() {
   const opcionesPeriodo = useMemo(() => {
     return [...new Set(filasSaldos.map((fila) => fila.periodo))]
       .filter((periodo) => periodo !== '—')
-      .sort((a, b) => clavePeriodo(b) - clavePeriodo(a))
+      .sort((a, b) => b.localeCompare(a))
   }, [filasSaldos])
 
   const filasFiltradas = filasSaldos.filter((fila) => {
@@ -254,18 +297,17 @@ function AdminPaymentSection() {
   })
 
   async function gestionarPago(pago, accion) {
-    const id = pago.id
-    setProcesando(id)
+    setProcesando(pago.id)
     setError('')
     setMensaje('')
 
     try {
       if (accion === 'confirmar') {
-        await confirmarPago(accessToken, id)
-        setMensaje(`El pago #${id} fue confirmado correctamente.`)
+        await confirmarPago(accessToken, pago.id)
+        setMensaje(`El pago #${pago.id} fue confirmado correctamente.`)
       } else {
-        await rechazarPago(accessToken, id)
-        setMensaje(`El pago #${id} fue rechazado.`)
+        await rechazarPago(accessToken, pago.id)
+        setMensaje(`El pago #${pago.id} fue rechazado.`)
       }
 
       await cargarDatos()
@@ -316,10 +358,14 @@ function AdminPaymentSection() {
       )}
 
       {cargando ? (
-        <div className="admin-payments-empty">Cargando información económica...</div>
+        <div className="admin-payments-empty">
+          Cargando información económica...
+        </div>
       ) : (
         <>
-          <h2 className="admin-payments-subtitle">Estado de saldos por unidad</h2>
+          <h2 className="admin-payments-subtitle">
+            Estado de saldos por unidad
+          </h2>
           <p className="admin-payments-description">
             Los importes pagados contemplan únicamente los pagos confirmados.
           </p>
@@ -368,7 +414,7 @@ function AdminPaymentSection() {
               <strong className="total-pendiente">{mostrarImporte(totales.pendiente)}</strong>
             </article>
             <article>
-              <span>Saldo a favor</span>
+              <span>Crédito a trasladar</span>
               <strong className="total-favor">{mostrarImporte(totales.credito)}</strong>
             </article>
           </div>
@@ -386,39 +432,32 @@ function AdminPaymentSection() {
                     <th>Consorcio</th>
                     <th>Período</th>
                     <th>Unidad</th>
+                    <th>Propietario</th>
                     <th>Total a pagar</th>
                     <th>Pagado</th>
                     <th>Saldo pendiente</th>
-                    <th>Saldo a favor</th>
+                    <th>Crédito a trasladar</th>
                     <th>Estado</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {filasFiltradas.map((fila, indice) => {
-                    const anterior = filasFiltradas[indice - 1]
-                    const nuevoConsorcio = !anterior || anterior.consorcioId !== fila.consorcioId
-                    const nuevoPeriodo = nuevoConsorcio || anterior.periodo !== fila.periodo
-
-                    return (
-                      <tr
-                        key={fila.id}
-                        className={`${nuevoConsorcio ? 'fila-nuevo-consorcio' : ''} ${nuevoPeriodo ? 'fila-nuevo-periodo' : ''}`}
-                      >
-                        <td>{nuevoConsorcio ? fila.consorcio : ''}</td>
-                        <td>{nuevoPeriodo ? fila.periodo : ''}</td>
-                        <td>{fila.unidad}</td>
-                        <td>{mostrarImporte(fila.total)}</td>
-                        <td>{mostrarImporte(fila.pagado)}</td>
-                        <td>{mostrarImporte(fila.pendiente)}</td>
-                        <td>{mostrarImporte(fila.credito)}</td>
-                        <td>
-                          <span className={`admin-balance-status ${fila.claseEstado}`}>
-                            {fila.estado}
-                          </span>
-                        </td>
-                      </tr>
-                    )
-                  })}
+                  {filasFiltradas.map((fila) => (
+                    <tr key={fila.id}>
+                      <td>{fila.consorcio}</td>
+                      <td>{fila.periodo}</td>
+                      <td>{fila.unidad}</td>
+                      <td>{fila.propietario}</td>
+                      <td>{mostrarImporte(fila.total)}</td>
+                      <td>{mostrarImporte(fila.pagado)}</td>
+                      <td>{mostrarImporte(fila.pendiente)}</td>
+                      <td>{mostrarImporte(fila.credito)}</td>
+                      <td>
+                        <span className={`admin-balance-status ${fila.claseEstado}`}>
+                          {fila.estado}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
@@ -469,6 +508,16 @@ function AdminPaymentSection() {
                   String(pago.estado || '').toLowerCase()
                 )
 
+                const liquidacionId = obtenerId(pago.liquidacion)
+                const liquidacion = mapaLiquidaciones.get(Number(liquidacionId))
+                const unidad = mapaUnidades.get(Number(obtenerId(pago.unidad)))
+                const consorcio = unidad
+                  ? mapaConsorcios.get(Number(obtenerId(unidad.consorcio)))
+                  : null
+                const usuario = mapaUsuarios.get(
+                  Number(obtenerId(pago.registrado_por))
+                )
+
                 return (
                   <article className="admin-payment-card" key={pago.id}>
                     <div className="admin-payment-card-header">
@@ -483,12 +532,28 @@ function AdminPaymentSection() {
 
                     <div className="admin-payment-details">
                       <div>
+                        <span>Consorcio</span>
+                        <strong>
+                          {consorcio?.nombre || '—'}
+                        </strong>
+                      </div>
+                      <div>
                         <span>Unidad</span>
                         <strong>{obtenerNombreUnidad(pago.unidad, mapaUnidades)}</strong>
                       </div>
                       <div>
+                        <span>Propietario</span>
+                        <strong>
+                          {obtenerNombreUsuario(
+                            unidad
+                              ? mapaUsuarios.get(Number(obtenerId(unidad.propietario)))
+                              : null
+                          )}
+                        </strong>
+                      </div>
+                      <div>
                         <span>Liquidación</span>
-                        <strong>{obtenerId(pago.liquidacion) ?? '—'}</strong>
+                        <strong>{obtenerPeriodo(liquidacion)}</strong>
                       </div>
                       <div>
                         <span>Fecha de registro</span>
@@ -496,12 +561,7 @@ function AdminPaymentSection() {
                       </div>
                       <div>
                         <span>Registrado por</span>
-                        <strong>
-                          {pago.registrado_por?.username ||
-                            pago.registrado_por?.email ||
-                            obtenerId(pago.registrado_por) ||
-                            '—'}
-                        </strong>
+                        <strong>{obtenerNombreUsuario(usuario)}</strong>
                       </div>
                     </div>
 
@@ -548,3 +608,4 @@ function AdminPaymentSection() {
 }
 
 export default AdminPaymentSection
+
