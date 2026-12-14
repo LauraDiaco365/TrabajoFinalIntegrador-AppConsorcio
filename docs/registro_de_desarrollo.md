@@ -449,3 +449,142 @@ Además, cuando una reunión se encuentra finalizada, el sistema presenta el res
 Se mantuvo la posibilidad de registrar reuniones con fechas pasadas, ya que resulta necesario poder incorporar reuniones que ya se realizaron y documentar sus resultados. También se conserva la validación del backend que exige completar el resumen para poder marcar una reunión como finalizada.
 
 Las modificaciones se probaron desde el panel de administración, verificando los filtros, el ordenamiento, la visualización de las actas y las restricciones de edición según el estado de la reunión.
+
+### Observaciones surgidas de una revisión funcional externa
+
+En la etapa final del proyecto se realizó una nueva revisión de la aplicación desde la perspectiva de usuarios externos, lo que permitió identificar algunos aspectos que podían mejorarse y que no habían surgido durante las pruebas habituales de desarrollo. Entre las observaciones se destacó la necesidad de contar con un instructivo de puesta en marcha y uso inicial, que explique el orden recomendado para configurar el sistema, comenzando por el registro del consorcio, la carga de las unidades y la asignación de los porcentajes de participación, que deben sumar el 100 % para poder generar las liquidaciones.
+
+También se planteó la conveniencia de incorporar una vista más integral de cada consorcio para el administrador, que permita consultar en un mismo lugar sus unidades, propietarios, gastos, liquidaciones y pagos, con accesos directos a las secciones correspondientes. A su vez, se detectó que algunos datos se presentan mediante identificadores numéricos que no resultan suficientemente claros para el usuario. Por este motivo, se consideró necesario mejorar la identificación de las unidades, mostrando siempre el consorcio, el piso, el departamento y el nombre del propietario, así como reemplazar las referencias numéricas de las liquidaciones por su período correspondiente.
+
+Por último, se observó que la información del saldo a favor en la sección de pagos del vecino no resulta suficientemente visible y que es necesario revisar su presentación y su cálculo, especialmente la forma en que se consideran los pagos confirmados y los créditos que se trasladan de un período a otro. Esta última observación requiere especial atención, ya que afecta directamente la información económica que recibe el usuario. Estas cuestiones se incorporaron como puntos de revisión para la etapa de cierre, priorizando la verificación de los cálculos y la consistencia de los datos antes de realizar modificaciones en las pantallas y funcionalidades existentes.
+
+### Mejoras en la administración económica: liquidaciones y pagos
+
+Se realizaron mejoras en el módulo de administración económica para facilitar la lectura y el seguimiento de las liquidaciones y los pagos correspondientes a los distintos consorcios.
+
+**Organización de las liquidaciones**
+
+Se mejoró la presentación de la tabla general de liquidaciones para diferenciar visualmente la información de cada consorcio. Anteriormente, los registros aparecían mezclados en una misma tabla, lo que dificultaba identificar a qué consorcio pertenecía cada liquidación.
+
+Ahora las liquidaciones se presentan ordenadas por consorcio y período, incorporando separaciones visuales entre los grupos. De esta manera, se puede reconocer más fácilmente dónde termina la información de un consorcio y dónde comienza la del siguiente.
+
+Se conservaron los datos principales de la tabla: consorcio, período, cantidad de unidades, estado y fecha de cierre. También se mantienen los indicadores generales de total liquidado y total recaudado.
+
+**Visualización de los saldos en el detalle de las liquidaciones**
+
+Se revisó la presentación de los saldos anteriores para distinguir correctamente las deudas de los créditos de cada unidad.
+
+Cuando una unidad tiene una deuda pendiente del período anterior, el importe se muestra como un saldo positivo, ya que representa un monto que debe sumarse a la obligación del período actual.
+
+En cambio, cuando existe un saldo a favor del propietario, se representa como un importe negativo. Esto permite identificar que se trata de un crédito que debe descontarse del importe a pagar.
+
+Se mantiene el cálculo del saldo para el próximo período, contemplando tanto las deudas pendientes como los créditos que no se hayan consumido completamente.
+
+En el detalle se conservan las columnas de unidad, propietario, cargo del período, saldo anterior, total a pagar, total abonado y saldo para el próximo período.
+
+**Organización de la información de pagos**
+
+Se mejoró la presentación de los pagos registrados para evitar que aparezcan como una lista extensa y difícil de recorrer.
+
+Ahora los pagos se agrupan visualmente por consorcio y período. Cada grupo identifica claramente a qué consorcio y liquidación corresponden los registros, e informa la cantidad de pagos incluidos.
+
+Además, se incorporaron filtros por consorcio y período, que se complementan con el filtro por estado del pago. Esto permite consultar la información de manera más específica y encontrar los registros sin tener que recorrer toda la lista.
+
+Se mantienen los datos individuales de cada pago, incluyendo unidad, propietario, fecha de registro, usuario que registró el pago y comprobante, cuando corresponde.
+
+**Actualización de los datos después de gestionar un pago**
+
+Se mejoró la actualización de la información luego de confirmar o rechazar un pago desde el panel de administración.
+
+Después de realizar la acción, los datos se vuelven a consultar para reflejar el nuevo estado del pago y los importes actualizados, evitando depender de una actualización manual de la pantalla.
+
+Se mantienen las acciones de confirmación y rechazo para los pagos pendientes, junto con los indicadores de cantidad de pagos registrados, pendientes de revisión y confirmados.
+
+**Verificación de los cambios**
+
+Se probaron las modificaciones realizadas y se verificó que la información se visualice correctamente, que la organización por consorcio y período facilite la lectura y que los cálculos de los saldos mantengan el comportamiento esperado, tanto para deudas como para créditos a favor.
+
+También se comprobó la actualización de la información al gestionar los pagos.
+### Nueva vista integral de Consorcios en el panel de administración
+
+Se incorporó una nueva vista dentro de la sección de Consorcios del panel de administración, con el objetivo de reunir en un mismo lugar la información más importante de cada consorcio.
+
+Antes, para consultar los datos de un consorcio era necesario ingresar a diferentes secciones del sistema. Con esta mejora, el administrador puede acceder a una vista general y consultar la información relacionada con ese consorcio de manera más organizada.
+
+La vista incluye los siguientes apartados:
+
+**Información general**
+
+Se muestran los datos principales del consorcio, como su nombre y dirección, permitiendo identificar rápidamente cuál se está consultando.
+
+**Unidades y propietarios**
+
+Se presenta el listado de las unidades que pertenecen al consorcio, incluyendo la identificación de cada departamento, el piso o número correspondiente y el propietario asociado.
+
+Esto permite visualizar la relación entre el consorcio, sus unidades y las personas que son titulares de ellas.
+
+**Coeficientes de participación**
+
+Se incorporó la visualización de los coeficientes correspondientes a cada unidad. Esta información permite consultar qué porcentaje de participación tiene cada propietario en la distribución de los gastos del consorcio y verificar que la suma de los coeficientes corresponda al 100 %.
+
+**Gastos y expensas**
+
+Se muestra información de los gastos registrados para el consorcio, incluyendo sus conceptos e importes. De esta manera, el administrador puede consultar los movimientos que intervienen en la economía del edificio sin tener que salir de la vista general.
+
+**Liquidaciones**
+
+Se incorporó un apartado para consultar las liquidaciones correspondientes a cada consorcio, con sus respectivos períodos, estados e importes. También se puede acceder al detalle de la distribución por unidad, permitiendo identificar los cargos, saldos anteriores, importes abonados y saldos a favor o pendientes.
+
+**Recaudación y pagos**
+
+Se presenta información relacionada con los pagos de las unidades del consorcio, permitiendo consultar los importes registrados y distinguir los pagos pendientes de revisión de aquellos que ya fueron confirmados.
+
+Esto facilita el seguimiento de la recaudación y permite relacionar los pagos con las unidades y liquidaciones correspondientes.
+
+**Accesos directos a otros módulos**
+
+Para evitar que esta vista sea solamente informativa, se incorporaron accesos directos a las principales secciones de administración relacionadas con el consorcio:
+
+- Consorcios.
+- Unidades.
+- Economía y liquidaciones.
+- Mantenimientos.
+- Reuniones.
+- Usuarios.
+
+De esta manera, el administrador puede consultar la información general y acceder directamente a las funciones necesarias para continuar gestionando el consorcio.
+
+La implementación reutiliza la información y las funcionalidades existentes en los distintos módulos, evitando duplicar operaciones y manteniendo la relación entre los datos.
+
+**Verificación**
+
+Se realizaron pruebas con consorcios que tienen diferentes unidades y propietarios, comprobando que la información se encuentre asociada al consorcio correspondiente. También se revisó la relación entre unidades, coeficientes, gastos, liquidaciones y pagos, para evitar mezclar información de distintos edificios.
+
+Esta mejora permite contar con una visión más completa de cada consorcio y simplifica las tareas de consulta y administración.
+
+### Finalización de la etapa de despliegue y publicación
+
+Se completó la etapa de despliegue de Consorcio360, dejando la aplicación disponible en sus entornos de publicación.
+
+El frontend se encuentra publicado en Vercel y el backend se encuentra desplegado en Render, utilizando Supabase para la base de datos.
+
+**Servicios utilizados:**
+
+- **Frontend:** Vercel.
+- **Backend:** Render.
+- **Base de datos:** Supabase.
+- **Repositorio del proyecto:** GitHub.
+
+Durante esta etapa se realizaron las configuraciones necesarias para conectar el frontend con el backend publicado y permitir que la aplicación funcione utilizando los servicios externos correspondientes.
+
+También se verificó el funcionamiento de la aplicación publicada, revisando el acceso al sistema y las principales funcionalidades de administración y consulta.
+
+Con esta etapa se da por finalizada la puesta en producción de la aplicación y queda disponible una versión publicada para su utilización y presentación.
+
+**Estado de la etapa:** Finalizada.
+
+### Próxima actividad: elaboración del informe final
+
+Una vez finalizadas las etapas de desarrollo, pruebas, correcciones y despliegue, queda pendiente la elaboración y revisión del informe final del Trabajo Final Integrador.
+
+El informe reunirá la documentación del proyecto, los objetivos planteados, las tecnologías utilizadas, las decisiones de diseño, la implementación, las funcionalidades desarrolladas, las pruebas realizadas y las conclusiones del trabajo.

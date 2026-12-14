@@ -327,3 +327,95 @@ Entre las verificaciones realizadas se incluyen:
 Las pruebas permitieron corregir errores de integración y presentación que no habían aparecido durante el diseño inicial. También permitieron confirmar que algunas situaciones que parecían errores —como el importe definitivo de una liquidación abierta— respondían a decisiones ya establecidas en el modelo y requerían mejorar la presentación, no modificar la regla de negocio.
 
 Con estas modificaciones se completó la implementación de los módulos previstos para el alcance del proyecto y se avanzó en la adecuación de la documentación al funcionamiento final de Consorcio360.
+
+### 13. ### Nueva vista integral de Consorcios en el panel de administración
+
+Se incorporó una nueva vista dentro de la sección de Consorcios del panel de administración, con el objetivo de reunir en un mismo lugar la información más importante de cada consorcio.
+
+Antes, para consultar los datos de un consorcio era necesario ingresar a diferentes secciones del sistema. Con esta mejora, el administrador puede acceder a una vista general y consultar la información relacionada con ese consorcio de manera más organizada.
+
+La vista incluye los siguientes apartados:
+
+**Información general**
+
+Se muestran los datos principales del consorcio, como su nombre y dirección, permitiendo identificar rápidamente cuál se está consultando.
+
+**Unidades y propietarios**
+
+Se presenta el listado de las unidades que pertenecen al consorcio, incluyendo la identificación de cada departamento, el piso o número correspondiente y el propietario asociado.
+
+Esto permite visualizar la relación entre el consorcio, sus unidades y las personas que son titulares de ellas.
+
+**Coeficientes de participación**
+
+Se incorporó la visualización de los coeficientes correspondientes a cada unidad. Esta información permite consultar qué porcentaje de participación tiene cada propietario en la distribución de los gastos del consorcio y verificar que la suma de los coeficientes corresponda al 100 %.
+
+**Gastos y expensas**
+
+Se muestra información de los gastos registrados para el consorcio, incluyendo sus conceptos e importes. De esta manera, el administrador puede consultar los movimientos que intervienen en la economía del edificio sin tener que salir de la vista general.
+
+**Liquidaciones**
+
+Se incorporó un apartado para consultar las liquidaciones correspondientes a cada consorcio, con sus respectivos períodos, estados e importes. También se puede acceder al detalle de la distribución por unidad, permitiendo identificar los cargos, saldos anteriores, importes abonados y saldos a favor o pendientes.
+
+**Recaudación y pagos**
+
+Se presenta información relacionada con los pagos de las unidades del consorcio, permitiendo consultar los importes registrados y distinguir los pagos pendientes de revisión de aquellos que ya fueron confirmados.
+
+Esto facilita el seguimiento de la recaudación y permite relacionar los pagos con las unidades y liquidaciones correspondientes.
+
+**Accesos directos a otros módulos**
+
+Para evitar que esta vista sea solamente informativa, se incorporaron accesos directos a las principales secciones de administración relacionadas con el consorcio:
+
+- Consorcios.
+- Unidades.
+- Economía y liquidaciones.
+- Mantenimientos.
+- Reuniones.
+- Usuarios.
+
+De esta manera, el administrador puede consultar la información general y acceder directamente a las funciones necesarias para continuar gestionando el consorcio.
+
+La implementación reutiliza la información y las funcionalidades existentes en los distintos módulos, evitando duplicar operaciones y manteniendo la relación entre los datos.
+
+**Verificación**
+
+Se realizaron pruebas con consorcios que tienen diferentes unidades y propietarios, comprobando que la información se encuentre asociada al consorcio correspondiente. También se revisó la relación entre unidades, coeficientes, gastos, liquidaciones y pagos, para evitar mezclar información de distintos edificios.
+
+Esta mejora permite contar con una visión más completa de cada consorcio y simplifica las tareas de consulta y administración.
+
+### 14. ### Vista integral de Consorcios para la administración
+
+Se decidió incorporar una vista integral dentro de la sección de Consorcios del panel administrativo para centralizar la información de cada edificio.
+
+La decisión surgió de la necesidad de facilitar el trabajo del administrador, ya que la información de un mismo consorcio se encontraba distribuida en diferentes módulos. Esto obligaba a navegar entre varias secciones para obtener una visión completa de su situación.
+
+Se estableció que cada consorcio debía contar con una vista propia que reuniera sus datos generales, unidades, propietarios, coeficientes de participación, gastos, liquidaciones y pagos.
+
+También se decidió incluir el detalle de las liquidaciones y su distribución por unidad, porque no alcanza con conocer únicamente los importes generales: es importante poder identificar cómo se compone el cargo de cada departamento y qué saldos tiene pendientes o a favor.
+
+En cuanto a los pagos, se consideró necesario mostrar su situación para facilitar el seguimiento de la recaudación y distinguir los pagos registrados de los que todavía necesitan confirmación.
+
+Además, se incorporaron accesos directos a los módulos de Unidades, Economía, Mantenimientos, Reuniones, Usuarios y Consorcios. El objetivo fue que la vista funcionara como un punto central de consulta y navegación, sin tener que duplicar las funcionalidades que ya existen en otras secciones.
+
+Se priorizó reutilizar los datos existentes y mantener las relaciones entre las entidades, de manera que cada información se muestre vinculada al consorcio al que realmente pertenece.
+
+La decisión busca mejorar la organización del panel administrativo, reducir la navegación innecesaria y ofrecer una visión general más clara de la situación de cada consorcio.
+### 15. ### Decisión de despliegue y publicación de la aplicación
+
+Para publicar Consorcio360 se decidió utilizar servicios externos especializados en alojamiento de aplicaciones web.
+
+Se seleccionó Vercel para el frontend, Render para el backend y Supabase para alojar la base de datos. El código fuente se mantiene versionado en GitHub.
+
+Esta distribución permite mantener separadas las partes de la aplicación y utilizar servicios específicos para cada una de ellas.
+
+Se consideró importante completar la publicación y verificar la comunicación entre los servicios para que el sistema pudiera utilizarse fuera del entorno local de desarrollo.
+
+La etapa de despliegue se considera finalizada, por lo que el proyecto cuenta con una versión publicada para su demostración y presentación.
+
+### Cierre de las etapas de desarrollo
+
+Una vez completadas la implementación, las correcciones funcionales, las pruebas y la publicación de la aplicación, se estableció como siguiente actividad la elaboración del informe final.
+
+El objetivo es documentar el proceso completo de desarrollo, justificar las decisiones tomadas y presentar de manera ordenada los resultados obtenidos.

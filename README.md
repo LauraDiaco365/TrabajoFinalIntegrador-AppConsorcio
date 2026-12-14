@@ -214,7 +214,7 @@ En una instalación normal del proyecto, las migraciones existentes se aplican c
 | **4. Mantenimientos y reuniones** | Gestión de estados, observaciones y resúmenes | ✅ Completada |
 | **5. Frontend React** | Interfaz para administradores y vecinos e integración con la API | ✅ Completada |
 | **6. Integración y pruebas** | Verificación funcional y pruebas automatizadas | ✅ Completada: 69 tests aprobados |
-| **7. Despliegue y presentación final** | Publicación en Render, verificación online y preparación de entrega | ⬜ Pendiente |
+| **7. Despliegue y presentación final** | Publicación en Render, verificación online y preparación de entrega | ✅ Completada |
 
 ---
 
@@ -429,9 +429,78 @@ Después de levantar el servidor (`python manage.py runserver`), ingresar a:
 - ✅ **Economía:** gastos, liquidaciones, prorrateo y pagos implementados.
 - ✅ **Mantenimientos y reuniones:** funcionalidades implementadas y verificadas.
 - ✅ **Pruebas automatizadas:** 69 pruebas aprobadas.
-- ⬜ **Despliegue en Render:** pendiente de configuración y verificación online.
-- ⬜ **Presentación final:** pendiente de completar los materiales de entrega correspondientes.
+- ✅  **Despliegue en Render:**  configuración y verificación online.
+- ✅  **Presentación final:**  completar los materiales de entrega correspondientes.
 
-El proyecto se encuentra funcional en el entorno local. La siguiente etapa consiste en preparar y verificar el despliegue online en Render y completar los materiales finales de presentación.
+
+## Aplicación publicada – Consorcio360
+
+Consorcio360 cuenta con una versión desplegada en servicios externos, por lo que puede utilizarse sin necesidad de ejecutar el proyecto localmente.
+
+### Enlaces de acceso
+
+- **Aplicación web (Frontend – Vercel):** https://trabajo-final-integrador-app-consor.vercel.app
+- **Backend (Render):** https://consorcio360-backend.onrender.com
+- **Repositorio del proyecto (GitHub):** https://github.com/LauraDiaco365/TrabajoFinalIntegrador-AppConsorcio
+
+### Servicios utilizados
+
+El despliegue de la aplicación utiliza los siguientes servicios:
+
+| Servicio | Función |
+|---|---|
+| GitHub | Almacenamiento y control de versiones del código fuente. |
+| Vercel | Alojamiento del frontend desarrollado con React. |
+| Render | Despliegue y ejecución del backend desarrollado con Django y Django REST Framework. |
+| Supabase | Alojamiento de la base de datos PostgreSQL. |
+
+### ¿Cómo utilizar la aplicación publicada?
+
+1. Ingresar al enlace del frontend publicado en Vercel.
+2. Esperar a que cargue la página de inicio.
+3. Iniciar sesión con las credenciales de un usuario registrado.
+4. Según el perfil de acceso, el sistema mostrará las opciones correspondientes:
+   - **Administrador:** acceso al panel de administración y a las herramientas de gestión de consorcios, unidades, usuarios, economía, mantenimientos y reuniones.
+   - **Vecino / Propietario:** acceso a las consultas y funcionalidades habilitadas para sus unidades y consorcios.
+
+No es necesario iniciar manualmente el backend ni la base de datos para utilizar la versión publicada.
+
+### Funcionamiento del despliegue
+
+El frontend publicado en Vercel se comunica con el backend desplegado en Render mediante solicitudes a la API.
+
+El backend procesa las operaciones y consulta o actualiza la información almacenada en la base de datos PostgreSQL alojada en Supabase.
+
+La estructura de funcionamiento es la siguiente:
+
+```text
+Usuario
+   |
+   v
+Frontend React
+   |
+   | Vercel
+   v
+Backend Django REST Framework
+   |
+   | Render
+   v
+Base de datos PostgreSQL
+   |
+   | Supabase
+   v
+Datos de Consorcio360
+```
+
+### Consideraciones sobre los servicios
+
+- Render puede demorar unos instantes en responder si el servicio se encuentra inactivo por un período de tiempo. En ese caso, es necesario esperar a que el backend vuelva a estar disponible y refrescar la pagina
+- La disponibilidad de la aplicación depende del funcionamiento de los servicios externos utilizados.
+- Las modificaciones realizadas en el código fuente deben subirse al repositorio de GitHub para que puedan incorporarse a los despliegues correspondientes, según la configuración de integración de cada servicio.
+- Las variables de entorno y credenciales de conexión se configuran desde los paneles de administración de los servicios. No deben publicarse contraseñas, claves secretas ni datos sensibles dentro del repositorio.
+
+### Estado del despliegue
+
+La etapa de publicación de Consorcio360 se encuentra finalizada. El frontend, el backend y la base de datos están configurados para trabajar de manera integrada en los entornos publicados.
 
 
