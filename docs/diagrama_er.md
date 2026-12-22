@@ -4,110 +4,112 @@ Este documento contiene la representación visual y formal del Modelo Entidad-Re
 
 ```mermaid
 erDiagram
-    %% App usuarios
-   USUARIO {
+    USUARIO {
         bigint id PK
         string username UK
         string email UK
         string first_name
         string last_name
-        string password
-        string rol "administrador / vecino"
-        string telefono "nullable"
+        string rol
         boolean is_active
-        boolean is_staff
-        boolean is_superuser
-        datetime date_joined
-        datetime last_login "nullable"
     }
 
-    %% App consorcios
-   CONSORCIO {
+    CONSORCIO {
         bigint id PK
         string nombre
         string direccion
         string cuit
-        bigint administrador_id FK "nullable"
+        bigint administrador_id FK
     }
 
     UNIDAD {
         bigint id PK
         bigint consorcio_id FK
-        bigint propietario_id FK "nullable"
+        bigint propietario_id FK
         string piso
         string departamento
         decimal porcentaje_fiscal
     }
 
-    %% App economia
-   GASTO {
+    GASTO {
         bigint id PK
         bigint consorcio_id FK
-        bigint liquidacion_id FK "nullable"
+        bigint liquidacion_id FK
         string descripcion
         decimal monto
         date fecha
-        string tipo "ordinario / extraordinario"
+        string tipo
     }
 
-  LIQUIDACION {
+    LIQUIDACION {
         bigint id PK
         bigint consorcio_id FK
         int mes
         int anio
         decimal monto_total
-        string estado "abierta / cerrada"
+        string estado
+    }
+
+    DETALLE_LIQUIDACION {
+        bigint id PK
+        bigint liquidacion_id FK
+        bigint unidad_id FK
+        decimal saldo_anterior
+        decimal saldo_a_favor
+        decimal cargo_periodo
     }
 
     PAGO {
         bigint id PK
         bigint unidad_id FK
         bigint liquidacion_id FK
-        bigint registrado_por FK "nullable"
+        bigint registrado_por_id FK
         decimal monto
         date fecha_pago
-        string comprobante "nullable"
-        string estado "pendiente / confirmado"
+        string estado
     }
 
-    %% App mantenimientos (implementado)
     MANTENIMIENTO {
         bigint id PK
         bigint consorcio_id FK
         string titulo
         string descripcion
-        decimal monto "nullable"
+        decimal monto
         date fecha_solicitud
-        date fecha_inicio "nullable"
-        date fecha_fin "nullable"
-        string estado "pendiente / en_proceso / finalizado"
-        text observaciones "nullable"
+        date fecha_inicio
+        date fecha_fin
+        string estado
     }
 
-    %% App reunions (implementado)
     REUNION {
         bigint id PK
         bigint consorcio_id FK
         string titulo
         text temario
         datetime fecha_hora
-        string lugar_o_enlace "nullable"
-        string estado "pendiente / finalizada / cancelada"
-        text resumen "nullable; obligatorio al finalizar"
+        string estado
+        text resumen
     }
 
-    %% Relaciones
-    USUARIO ||--o{ CONSORCIO : "administra"
-    USUARIO ||--o{ UNIDAD : "posee / habita"
-    USUARIO ||--o{ PAGO : "registra"
-    CONSORCIO ||--|{ UNIDAD : "contiene"
-    CONSORCIO ||--o{ GASTO : "registra"
-    CONSORCIO ||--o{ LIQUIDACION : "genera"
-    CONSORCIO ||--o{ MANTENIMIENTO : "registra"
-    CONSORCIO ||--o{ REUNION : "convoca"
-    UNIDAD ||--o{ PAGO : "realiza"
-    LIQUIDACION ||--o{ PAGO : "recibe"
-    LIQUIDACION ||--o{ GASTO : "incluye"
-    ```
+    USUARIO ||--o{ CONSORCIO : administra
+    USUARIO ||--o{ UNIDAD : es_propietario
+    USUARIO ||--o{ PAGO : registra
 
-Las aplicaciones de Mantenimiento y Reuniones se encuentran implementadas. En Reunión, el campo `resumen` almacena la síntesis o acta y debe completarse para pasar al estado `finalizada`. Las mejoras recientes de filtros, ordenamiento y presentación del acta corresponden a la interfaz y no agregan entidades ni relaciones al modelo.
+    CONSORCIO ||--o{ UNIDAD : contiene
+    CONSORCIO ||--o{ GASTO : registra
+    CONSORCIO ||--o{ LIQUIDACION : genera
+    CONSORCIO ||--o{ MANTENIMIENTO : tiene
+    CONSORCIO ||--o{ REUNION : organiza
+
+    LIQUIDACION ||--o{ GASTO : incluye
+    LIQUIDACION ||--o{ DETALLE_LIQUIDACION : contiene
+    UNIDAD ||--o{ DETALLE_LIQUIDACION : recibe
+    LIQUIDACION ||--o{ PAGO : recibe
+    UNIDAD ||--o{ PAGO : corresponde
+```
+
+## Aclaración
+
+La entidad `DETALLE_LIQUIDACION` representa el importe calculado para cada unidad dentro de una liquidación. Permite conservar el detalle de los cargos del período, los saldos anteriores y los saldos a favor.
+
+El diagrama muestra las principales entidades y relaciones del sistema. No representa todas las validaciones ni todos los campos auxiliares de los modelos.

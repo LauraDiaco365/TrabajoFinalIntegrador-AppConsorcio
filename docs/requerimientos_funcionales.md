@@ -30,72 +30,72 @@
 ---
 
 ## 2. Módulo de Consorcios y Unidades
-* **RF-03: Administración de Consorcios:** El sistema debe permitir al usuario con rol `ADMINISTRADOR` registrar, editar y gestionar consorcios, vinculándolos a su cuenta.
-* **RF-04: Registro de Unidades Funcionales:** El sistema debe permitir dar de alta unidades habitacionales asociadas a un consorcio, identificadas de manera única por la combinación de `piso` y `departamento` (`UNIQUE`), y vinculadas a un vecino propietario.
-* **RF-05: Asignación de Coeficiente Fiscal:** Cada unidad funcional debe tener asignado un `porcentaje_fiscal` (`NUMERIC(5,2)`).
-* **RF-06: Invariante del 100% Fiscal:** El sistema debe verificar que la suma total de los porcentajes fiscales de todas las unidades de un mismo consorcio equivalga exactamente al **100.00%**.
+* **RF-08: Administración de Consorcios:** El sistema debe permitir al usuario con rol `ADMINISTRADOR` registrar, editar y gestionar consorcios, vinculándolos a su cuenta.
+* **RF-09: Registro de Unidades Funcionales:** El sistema debe permitir dar de alta unidades habitacionales asociadas a un consorcio, identificadas de manera única por la combinación de `piso` y `departamento` (`UNIQUE`), y vinculadas a un vecino propietario.
+* **RF-10: Asignación de Coeficiente Fiscal:** Cada unidad funcional debe tener asignado un `porcentaje_fiscal` (`NUMERIC(5,2)`).
+* **RF-11: Invariante del 100% Fiscal:** El sistema debe verificar que la suma total de los porcentajes fiscales de todas las unidades de un mismo consorcio equivalga exactamente al **100.00%**.
 
 ---
 
 ## 3. Módulo de Gestión Económica y Liquidaciones
-* **RF-07: Carga de Gastos:** El sistema debe permitir al `ADMINISTRADOR` registrar gastos asociados a un consorcio y a un periodo específico, clasificándolos en `ORDINARIO` o `EXTRAORDINARIO`.
-* **RF-08: Generación y Prorrateo de Liquidaciones:** El sistema debe calcular el monto de expensas correspondientes a cada unidad en función de su `porcentaje_fiscal` sobre los gastos acumulados en la liquidación mientras esta permanezca en estado `ABIERTA`.
-* **RF-09: Control de Liquidación Única:** El sistema debe impedir la creación de más de una liquidación para un mismo consorcio en el mismo periodo (`mes` y `año`).
-* **RF-10: Cierre e Inmutabilidad de Liquidaciones:** Al momento de pasar una liquidación de estado `ABIERTA` a `CERRADA`, el sistema debe validar automáticamente la regla del 100% de coeficiente fiscal y **congelar el `monto_total` y los gastos asociados**, garantizando la inmutabilidad de los saldos históricos.
+* **RF-12: Carga de Gastos:** El sistema debe permitir al `ADMINISTRADOR` registrar gastos asociados a un consorcio y a un periodo específico, clasificándolos en `ORDINARIO` o `EXTRAORDINARIO`.
+* **RF-13: Generación y Prorrateo de Liquidaciones:** El sistema debe calcular el monto de expensas correspondientes a cada unidad en función de su `porcentaje_fiscal` sobre los gastos acumulados en la liquidación mientras esta permanezca en estado `ABIERTA`.
+* **RF-14: Control de Liquidación Única:** El sistema debe impedir la creación de más de una liquidación para un mismo consorcio en el mismo periodo (`mes` y `año`).
+* **RF-15: Cierre e Inmutabilidad de Liquidaciones:** Al momento de pasar una liquidación de estado `ABIERTA` a `CERRADA`, el sistema debe validar automáticamente la regla del 100% de coeficiente fiscal y **congelar el `monto_total` y los gastos asociados**, garantizando la inmutabilidad de los saldos históricos.
 
 ---
 
 ## 4. Módulo de Pagos y Comprobantes
-* **RF-11: Registro de Pagos:** El sistema debe permitir al `VECINO` registrar un pago asociado a una liquidación y a una unidad específica, capturando monto, fecha y adjuntando opcionalmente un `comprobante`.
-* **RF-12: Flujo de Verificación de Pagos:** Todo pago registrado debe nacer en estado `PENDIENTE` y requerir la revisión y posterior confirmación por parte del `ADMINISTRADOR` para pasar a estado `CONFIRMADO`.
-* **RF-13: Soporte de Pagos Parciales:**  
+* **RF-16: Registro de Pagos:** El sistema debe permitir al `VECINO` registrar un pago asociado a una liquidación y a una unidad específica, capturando monto, fecha y adjuntando opcionalmente un `comprobante`.
+* **RF-17: Flujo de Verificación de Pagos:** Todo pago registrado debe nacer en estado `PENDIENTE` y requerir la revisión y posterior confirmación por parte del `ADMINISTRADOR` para pasar a estado `CONFIRMADO`.
+* **RF-18: Soporte de Pagos Parciales:**  
   El sistema debe permitir asociar múltiples registros de pago a una misma liquidación y unidad funcional, actualizando el saldo pendiente hasta cubrir la totalidad del monto de la expensa.
 
 ---
 
 ## 5. Módulo de Mantenimiento Edilicio
-* **RF-14: Seguimiento de Reclamaciones e Incidencias:** El sistema debe permitir al `ADMINISTRADOR` dar de alta y actualizar trabajos o reparaciones edilicias para un consorcio.
-* **RF-15: Traza Temporal y Operativa de Mantenimiento:** Cada registro de mantenimiento debe controlar su ciclo de vida a través de los estados (`PENDIENTE`, `EN_PROCESO`, `FINALIZADO`), registrando `fecha_solicitud`, `fecha_inicio`, `fecha_fin` y `observaciones` de avance.
-* **RF-16: Costo Informativo de Mantenimiento:** El sistema permitirá registrar de forma informativa el `monto` estimado/real de la reparación en la orden de mantenimiento, manteniendo la separación funcional con el módulo de gastos para evitar duplicaciones contables.
-* **RF-17: Visibilidad de Seguimiento en Modo Lectura para Vecinos:**  
+* **RF-19: Seguimiento de Reclamaciones e Incidencias:** El sistema debe permitir al `ADMINISTRADOR` dar de alta y actualizar trabajos o reparaciones edilicias para un consorcio.
+* **RF-20: Traza Temporal y Operativa de Mantenimiento:** Cada registro de mantenimiento debe controlar su ciclo de vida a través de los estados (`PENDIENTE`, `EN_PROCESO`, `FINALIZADO`), registrando `fecha_solicitud`, `fecha_inicio`, `fecha_fin` y `observaciones` de avance.
+* **RF-21: Costo Informativo de Mantenimiento:** El sistema permitirá registrar de forma informativa el `monto` estimado/real de la reparación en la orden de mantenimiento, manteniendo la separación funcional con el módulo de gastos para evitar duplicaciones contables.
+* **RF-22: Visibilidad de Seguimiento en Modo Lectura para Vecinos:**  
   El sistema debe permitir a los usuarios con rol `VECINO` consultar y realizar el seguimiento en modo solo lectura ("read-only") de los mantenimientos registrados en su consorcio (título, monto,descripción, avance/estado, fechas de inicio y fin), proscribiendo cualquier permiso de modificación, edición o eliminación de dichos registros.
 
 ---
 
 ## 6. Módulo de Asambleas y Reuniones
-* **RF-18: Convocatoria a Reuniones:** El sistema debe permitir al `ADMINISTRADOR` programar y publicar asambleas o reuniones de consorcio, especificando `titulo`, `temario`, `fecha_hora`, y `lugar_o_enlace` (presencial o virtual).
-* **RF-19: Control Manual del Estado de Convocatoria:**  
+* **RF-23: Convocatoria a Reuniones:** El sistema debe permitir al `ADMINISTRADOR` programar y publicar asambleas o reuniones de consorcio, especificando `titulo`, `temario`, `fecha_hora`, y `lugar_o_enlace` (presencial o virtual).
+* **RF-24: Control Manual del Estado de Convocatoria:**  
   El `ADMINISTRADOR` será el único habilitado para gestionar y actualizar manualmente el ciclo de vida de la reunión entre los estados `PENDIENTE`, `FINALIZADA` y `CANCELADA`.
 
-* **RF-20: Recepcion y Consulta de Convocatorias y Resumen de Asamblea para Vecinos:**  
+* **RF-25: Recepcion y Consulta de Convocatorias y Resumen de Asamblea para Vecinos:**  
   Los usuarios con rol `VECINO` recibirán y podrán consultar en su panel de usuario todas las convocatorias a asambleas programadas para su consorcio (con fecha, hora, lugar y temario propuesto). Tras la realización de la asamblea, el vecino podrá visualizar el estado final y la síntesis o puntos tratados registrados por la administración (en modo vista no edicion)
 
-* **RF-21: Registro de Reuniones Realizadas:** El sistema debe permitir registrar reuniones con fechas pasadas para conservar los antecedentes de encuentros ya realizados.
+* **RF-26: Registro de Reuniones Realizadas:** El sistema debe permitir registrar reuniones con fechas pasadas para conservar los antecedentes de encuentros ya realizados.
 
-* **RF-22: Resumen Obligatorio de Reunión:** El sistema debe exigir que el administrador complete el campo `resumen` antes de cambiar el estado de una reunión a `FINALIZADA`.
+* **RF-27: Resumen Obligatorio de Reunión:** El sistema debe exigir que el administrador complete el campo `resumen` antes de cambiar el estado de una reunión a `FINALIZADA`.
 
-* **RF-23: Organización de Reuniones en Administración:** El panel administrativo debe permitir filtrar las reuniones por consorcio y estado y ordenarlas para facilitar la identificación de las próximas reuniones pendientes y la consulta de las ya realizadas.
+* **RF-28: Organización de Reuniones en Administración:** El panel administrativo debe permitir filtrar las reuniones por consorcio y estado y ordenarlas para facilitar la identificación de las próximas reuniones pendientes y la consulta de las ya realizadas.
 
-* **RF-24: Consulta del Acta:** Las reuniones finalizadas deben mostrar el resumen como acta de consulta y no presentar el formulario de edición en la interfaz. Las reuniones canceladas tampoco deben presentar opciones de edición desde esa pantalla.
+* **RF-29: Consulta del Acta:** Las reuniones finalizadas deben mostrar el resumen como acta de consulta y no presentar el formulario de edición en la interfaz. Las reuniones canceladas tampoco deben presentar opciones de edición desde esa pantalla.
 
 ---
 
 # Requisitos No Funcionales (RNF)
 
 ### 1. Seguridad y Privacidad
-* **RNF-01 (Protección de Contraseñas):** Las contraseñas de los usuarios no deben almacenarse en texto plano bajo ninguna circunstancia. Se deben encriptar mediante algoritmos de hashing seguros (PBKDF2 / Argon2 nativo de Django).
-* **RNF-02 (Seguridad por Rol / RBAC):** La aplicación debe aplicar un control de acceso basado en roles (Role-Based Access Control) tanto en la capa de vista/interfaz como a nivel de endpoints/API, garantizando el aislamiento de datos entre vecinos y la gestión exclusiva para administradores.
+* **RNF-30 (Protección de Contraseñas):** Las contraseñas de los usuarios no deben almacenarse en texto plano bajo ninguna circunstancia. Se deben encriptar mediante algoritmos de hashing seguros (PBKDF2 / Argon2 nativo de Django).
+* **RNF-31 (Seguridad por Rol / RBAC):** La aplicación debe aplicar un control de acceso basado en roles (Role-Based Access Control) tanto en la capa de vista/interfaz como a nivel de endpoints/API, garantizando el aislamiento de datos entre vecinos y la gestión exclusiva para administradores.
 
 ### 2. Integridad y Consistencia de Datos
-* **RNF-03 (Consistencia Relacional):** La base de datos relacional (PostgreSQL) debe aplicar restricciones de clave foránea (`FOREIGN KEY`), restricciones de unicidad (`UNIQUE`) y restricciones de chequeo de valores (`CHECK`) para evitar la inconsistencia de datos a nivel de motor.
-* **RNF-04 (Inmutabilidad Contable):** El sistema debe garantizar transaccionalmente que los registros financieros asociados a una liquidación en estado `CERRADA` no puedan ser alterados ni eliminados.
+* **RNF-32 (Consistencia Relacional):** La base de datos relacional (PostgreSQL) debe aplicar restricciones de clave foránea (`FOREIGN KEY`), restricciones de unicidad (`UNIQUE`) y restricciones de chequeo de valores (`CHECK`) para evitar la inconsistencia de datos a nivel de motor.
+* **RNF-33 (Inmutabilidad Contable):** El sistema debe garantizar transaccionalmente que los registros financieros asociados a una liquidación en estado `CERRADA` no puedan ser alterados ni eliminados.
 
 ### 3. Usabilidad e Interfaz
-* **RNF-05 (Diseño Responsivo):** La interfaz web debe ser adaptable y legible tanto en navegadores de escritorio como en dispositivos móviles (smartphones y tablets), facilitando el uso por parte de los vecinos para el envío de comprobantes de pago.
+* **RNF-34 (Diseño Responsivo):** La interfaz web debe ser adaptable y legible tanto en navegadores de escritorio como en dispositivos móviles (smartphones y tablets), facilitando el uso por parte de los vecinos para el envío de comprobantes de pago.
 
 ### 4. Mantenibilidad y Arquitectura
-* **RNF-06 (Arquitectura en Capas):** El sistema debe desarrollarse siguiendo el patrón de diseño MVT (Model-View-Template) de Django, manteniendo una clara separación entre los modelos de datos, la lógica de negocio y la capa de presentación.
-* **RNF-07 (Trazabilidad y Auditoría):** Todas las tablas principales de la base de datos deben contar con campos de control de auditoría para rastrear el ciclo de vida de los datos (`fecha_creacion`, `registrado_por` o timestamps de estado).
+* **RNF-35 (Arquitectura en Capas):** El sistema debe desarrollarse siguiendo el patrón de diseño MVT (Model-View-Template) de Django, manteniendo una clara separación entre los modelos de datos, la lógica de negocio y la capa de presentación.
+* **RNF-36 (Trazabilidad y Auditoría):** Todas las tablas principales de la base de datos deben contar con campos de control de auditoría para rastrear el ciclo de vida de los datos (`fecha_creacion`, `registrado_por` o timestamps de estado).
 
 ---
 
@@ -142,7 +142,8 @@ La siguiente tabla especifica la matriz de Control de Acceso Basado en Roles (Ro
 * **Actores Secundarios:** Sistema
 * **Precondición:** El Administrador ha iniciado sesión y cuenta con el rol `ADMINISTRADOR`.
 * **Flujo Principal:**
-  1. El Administrador registra un nuevo consorcio cargando `nombre`, `direccion`, `cuit` y `cantidad_unidades`. El Sistema lo vincula a su `administrador_id`.
+
+  1. El Administrador registra un nuevo consorcio cargando `nombre`, `direccion` y `cuit`. El Sistema lo vincula a su `administrador_id`.
   2. El Administrador procede a dar de alta las unidades funcionales del consorcio una a una.
   3. Para cada unidad, ingresa `piso`, `departamento`, selecciona el usuario `VECINO` propietario y asigna su `porcentaje_fiscal`.
   4. El Sistema valida la restricción de unicidad `UNIQUE (consorcio_id, piso, departamento)`.
