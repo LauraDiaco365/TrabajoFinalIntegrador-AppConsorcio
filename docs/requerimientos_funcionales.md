@@ -83,19 +83,19 @@
 # Requisitos No Funcionales (RNF)
 
 ### 1. Seguridad y Privacidad
-* **RNF-30 (Protección de Contraseñas):** Las contraseñas de los usuarios no deben almacenarse en texto plano bajo ninguna circunstancia. Se deben encriptar mediante algoritmos de hashing seguros (PBKDF2 / Argon2 nativo de Django).
-* **RNF-31 (Seguridad por Rol / RBAC):** La aplicación debe aplicar un control de acceso basado en roles (Role-Based Access Control) tanto en la capa de vista/interfaz como a nivel de endpoints/API, garantizando el aislamiento de datos entre vecinos y la gestión exclusiva para administradores.
+* **RNF-01 (Protección de Contraseñas):** Las contraseñas de los usuarios no deben almacenarse en texto plano bajo ninguna circunstancia. Se deben encriptar mediante algoritmos de hashing seguros (PBKDF2 / Argon2 nativo de Django).
+* **RNF-02 (Seguridad por Rol / RBAC):** La aplicación debe aplicar un control de acceso basado en roles (Role-Based Access Control) tanto en la capa de vista/interfaz como a nivel de endpoints/API, garantizando el aislamiento de datos entre vecinos y la gestión exclusiva para administradores.
 
 ### 2. Integridad y Consistencia de Datos
-* **RNF-32 (Consistencia Relacional):** La base de datos relacional (PostgreSQL) debe aplicar restricciones de clave foránea (`FOREIGN KEY`), restricciones de unicidad (`UNIQUE`) y restricciones de chequeo de valores (`CHECK`) para evitar la inconsistencia de datos a nivel de motor.
-* **RNF-33 (Inmutabilidad Contable):** El sistema debe garantizar transaccionalmente que los registros financieros asociados a una liquidación en estado `CERRADA` no puedan ser alterados ni eliminados.
+* **RNF-03 (Consistencia Relacional):** La base de datos relacional (PostgreSQL) debe aplicar restricciones de clave foránea (`FOREIGN KEY`), restricciones de unicidad (`UNIQUE`) y restricciones de chequeo de valores (`CHECK`) para evitar la inconsistencia de datos a nivel de motor.
+* **RNF-04 (Inmutabilidad Contable):** El sistema debe garantizar transaccionalmente que los registros financieros asociados a una liquidación en estado `CERRADA` no puedan ser alterados ni eliminados.
 
 ### 3. Usabilidad e Interfaz
-* **RNF-34 (Diseño Responsivo):** La interfaz web debe ser adaptable y legible tanto en navegadores de escritorio como en dispositivos móviles (smartphones y tablets), facilitando el uso por parte de los vecinos para el envío de comprobantes de pago.
+* **RNF-05 (Diseño Responsivo):** La interfaz web debe ser adaptable y legible tanto en navegadores de escritorio como en dispositivos móviles (smartphones y tablets), facilitando el uso por parte de los vecinos para el envío de comprobantes de pago.
 
 ### 4. Mantenibilidad y Arquitectura
-* **RNF-35 (Arquitectura en Capas):** El sistema debe desarrollarse siguiendo el patrón de diseño MVT (Model-View-Template) de Django, manteniendo una clara separación entre los modelos de datos, la lógica de negocio y la capa de presentación.
-* **RNF-36 (Trazabilidad y Auditoría):** Todas las tablas principales de la base de datos deben contar con campos de control de auditoría para rastrear el ciclo de vida de los datos (`fecha_creacion`, `registrado_por` o timestamps de estado).
+* **RNF-06 (Arquitectura en Capas):** El sistema debe desarrollarse siguiendo el patrón de diseño MVT (Model-View-Template) de Django, manteniendo una clara separación entre los modelos de datos, la lógica de negocio y la capa de presentación.
+* **RNF-07 (Trazabilidad y Auditoría):** Todas las tablas principales de la base de datos deben contar con campos de control de auditoría para rastrear el ciclo de vida de los datos (`fecha_creacion`, `registrado_por` o timestamps de estado).
 
 ---
 
