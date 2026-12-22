@@ -91,15 +91,20 @@ Entre los principales avances se destacan:
 
 ---
 
+
 ## Documentación del Proyecto
 
 * 📄 **[Requerimientos funcionales y no funcionales](docs/requerimientos_funcionales.md)**
 * 📐 **[Diagrama ER y modelo relacional](docs/diagrama_er.md)**
 * 🗄️ **[Script SQL de referencia](database/schema.sql)**
-* 📝 **[Registro de cambios y decisiones de diseño](docs/decisiones_de_diseno.md)**
+* 📝 **[Decisiones de diseño](docs/decisiones_de_diseno.md)**
 * 📝 **[Diseño de API REST](docs/api.md)**
-* 📄 **[Reglas de negocio detalladas](docs/reglas_de_negocio.md)**
+* 📄 **[Reglas de negocio](docs/reglas_de_negocio.md)**
 * 📄 **[Registro de desarrollo](docs/registro_de_desarrollo.md)**
+* 🏗️ **[Módulos y arquitectura](docs/modulos_y_arquitectura.md)**
+* 📖 **[Manual de usuario](docs/Manual_de_Usuario.md)**
+* 📑 **[Informe final del proyecto](Informe%20Final.pdf)**
+
 
 ---
 
@@ -108,34 +113,39 @@ Entre los principales avances se destacan:
 El proyecto mantiene una organización modular que separa la documentación técnica, los recursos de base de datos, el backend con Django y la interfaz de usuario con React:
 
 ```text
+
 TrabajoFinalIntegrador-AppConsorcio/
-├── assets/                            # Recursos estáticos
-├── backend/                           # Proyecto Backend Django
-│   ├── config/                        # Configuración global de Django
-│   ├── consorcios/                    # Gestión de consorcios y unidades
-│   ├── economia/                      # Gastos, liquidaciones y pagos
-│   ├── mantenimientos/                # Seguimiento de trabajos y reparaciones
-│   ├── reunions/                      # Reuniones y resúmenes/actas
-│   ├── usuarios/                      # Autenticación, perfiles y roles
-│   ├── .env.example                   # Plantilla de variables de entorno
-│   └── manage.py                      # Script ejecutable de Django
+├── assets/
+├── backend/
+│   ├── config/
+│   ├── consorcios/
+│   ├── economia/
+│   ├── mantenimientos/
+│   ├── reunions/
+│   ├── usuarios/
+│   ├── .env.example
+│   └── manage.py
 ├── database/
-│   └── schema.sql                     # Script SQL de referencia del diseño
-├── docs/                              # Documentación técnica y académica
+│   └── schema.sql
+├── docs/
 │   ├── requerimientos_funcionales.md
 │   ├── reglas_de_negocio.md
 │   ├── api.md
 │   ├── decisiones_de_diseno.md
 │   ├── registro_de_desarrollo.md
 │   ├── diagrama_er.md
+│   ├── modulos_y_arquitectura.md
+│   ├── Manual_de_Usuario.md
 │   └── historial/
-├── frontend/                          # Aplicación React + Vite
+├── frontend/
 │   ├── src/
 │   ├── package.json
 │   └── package-lock.json
+├── Informe Final.pdf
 ├── .gitignore
 ├── README.md
-└── requirements.txt                   # Dependencias Python del backend
+└── requirements.txt
+
 ```
 
 > **Nota sobre la infraestructura:** el entorno de desarrollo se ejecuta de forma nativa con un entorno virtual de Python, PostgreSQL local y Vite. La aplicación se encuentra publicada en Vercel y Render, con PostgreSQL alojado en Supabase.
@@ -419,7 +429,8 @@ Después de levantar el servidor (`python manage.py runserver`), ingresar a:
 - ✅ **Mantenimientos y reuniones:** funcionalidades implementadas y verificadas.
 - ✅ **Pruebas automatizadas:** 69 pruebas aprobadas.
 - ✅  **Despliegue en Render:**  configuración y verificación online.
-- ✅  **Presentación final:**  video de demostración preparado y documentación final en proceso de revisión.
+- ✅ **Presentación final:** video de demostración preparado y documentación del proyecto completada.
+.
 
 
 ## Aplicación publicada – Consorcio360

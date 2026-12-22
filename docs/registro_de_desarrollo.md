@@ -583,8 +583,15 @@ Con esta etapa se da por finalizada la puesta en producción de la aplicación y
 
 **Estado de la etapa:** Finalizada.
 
-### Próxima actividad: elaboración del informe final
 
-Una vez finalizadas las etapas de desarrollo, pruebas, correcciones y despliegue, queda pendiente la elaboración y revisión del informe final del Trabajo Final Integrador.
+### Cierre del desarrollo y documentación final
 
-El informe reunirá la documentación del proyecto, los objetivos planteados, las tecnologías utilizadas, las decisiones de diseño, la implementación, las funcionalidades desarrolladas, las pruebas realizadas y las conclusiones del trabajo.
+Con la finalización de las etapas de implementación, pruebas, correcciones y despliegue, se completó el desarrollo de Consorcio360.
+
+Se consolidó la documentación técnica y funcional del proyecto, incluyendo los requerimientos, las reglas de negocio, el modelo de datos, la arquitectura, el diseño de la API y el manual de usuario.
+
+También se elaboró el informe final del Trabajo Final Integrador, donde se describen los objetivos, las tecnologías utilizadas, las decisiones de diseño, las funcionalidades desarrolladas, las pruebas realizadas y las conclusiones del trabajo.
+
+La aplicación quedó publicada y se verificó el acceso mediante los perfiles de administrador y vecino, permitiendo realizar recorridos de prueba sobre las funcionalidades principales.
+
+**Estado final:** desarrollo, pruebas, documentación y despliegue completados.

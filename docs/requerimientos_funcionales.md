@@ -95,7 +95,7 @@
 
 ### 4. Mantenibilidad y Arquitectura
 * **RNF-06 (Arquitectura en Capas):** El sistema debe desarrollarse siguiendo el patrón de diseño MVT (Model-View-Template) de Django, manteniendo una clara separación entre los modelos de datos, la lógica de negocio y la capa de presentación.
-* **RNF-07 (Trazabilidad y Auditoría):** Todas las tablas principales de la base de datos deben contar con campos de control de auditoría para rastrear el ciclo de vida de los datos (`fecha_creacion`, `registrado_por` o timestamps de estado).
+* **RNF-07 (Trazabilidad de operaciones):** El sistema debe conservar información temporal y, cuando corresponda, la identificación del usuario responsable de determinadas operaciones económicas, mediante campos como `fecha_generacion`, `fecha` y `registrado_por`.
 
 ---
 
