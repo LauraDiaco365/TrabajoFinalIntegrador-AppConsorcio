@@ -442,6 +442,7 @@ Consorcio360 cuenta con una versión desplegada en servicios externos, por lo qu
 - **Aplicación web (Frontend – Vercel):** https://trabajo-final-integrador-app-consor.vercel.app
 - **Backend (Render):** https://consorcio360-backend.onrender.com
 - **Repositorio del proyecto (GitHub):** https://github.com/LauraDiaco365/TrabajoFinalIntegrador-AppConsorcio
+- ** Video de presentacion: **  https://www.youtube.com/watch?v=w_tnj7THGzU
 
 ### Servicios utilizados
 

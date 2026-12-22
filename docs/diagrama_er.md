@@ -66,7 +66,7 @@ erDiagram
         bigint registrado_por_id FK
         decimal monto
         date fecha_pago
-        string estado
+        string estado "pendiente, confirmado, rechazado"
     }
 
     MANTENIMIENTO {
@@ -91,9 +91,9 @@ erDiagram
         text resumen
     }
 
-    USUARIO ||--o{ CONSORCIO : administra
-    USUARIO ||--o{ UNIDAD : es_propietario
-    USUARIO ||--o{ PAGO : registra
+    USUARIO o|--o{ CONSORCIO : administra
+    USUARIO o|--o{ UNIDAD : es_propietario
+    USUARIO o|--o{ PAGO : registra
 
     CONSORCIO ||--o{ UNIDAD : contiene
     CONSORCIO ||--o{ GASTO : registra
@@ -101,7 +101,7 @@ erDiagram
     CONSORCIO ||--o{ MANTENIMIENTO : tiene
     CONSORCIO ||--o{ REUNION : organiza
 
-    LIQUIDACION ||--o{ GASTO : incluye
+    LIQUIDACION o|--o{ GASTO : incluye
     LIQUIDACION ||--o{ DETALLE_LIQUIDACION : contiene
     UNIDAD ||--o{ DETALLE_LIQUIDACION : recibe
     LIQUIDACION ||--o{ PAGO : recibe
