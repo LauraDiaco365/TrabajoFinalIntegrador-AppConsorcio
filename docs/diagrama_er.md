@@ -39,6 +39,7 @@ erDiagram
         decimal monto
         date fecha
         string tipo
+        string comprobante
     }
 
     LIQUIDACION {
@@ -48,6 +49,7 @@ erDiagram
         int anio
         decimal monto_total
         string estado
+        datetime fecha_generacion
     }
 
     DETALLE_LIQUIDACION {
@@ -65,7 +67,8 @@ erDiagram
         bigint liquidacion_id FK
         bigint registrado_por_id FK
         decimal monto
-        date fecha_pago
+        date fecha
+        string comprobante
         string estado "pendiente, confirmado, rechazado"
     }
 
@@ -79,6 +82,7 @@ erDiagram
         date fecha_inicio
         date fecha_fin
         string estado
+        text observaciones
     }
 
     REUNION {
@@ -89,6 +93,7 @@ erDiagram
         datetime fecha_hora
         string estado
         text resumen
+        string lugar_o_enlace
     }
 
     USUARIO o|--o{ CONSORCIO : administra
