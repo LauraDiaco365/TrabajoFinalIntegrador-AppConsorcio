@@ -442,7 +442,7 @@ Consorcio360 cuenta con una versión desplegada en servicios externos, por lo qu
 - **Aplicación web (Frontend – Vercel):** https://trabajo-final-integrador-app-consor.vercel.app
 - **Backend (Render):** https://consorcio360-backend.onrender.com
 - **Repositorio del proyecto (GitHub):** https://github.com/LauraDiaco365/TrabajoFinalIntegrador-AppConsorcio
-- ** Video de presentacion: **  https://www.youtube.com/watch?v=w_tnj7THGzU
+- **Video de presentación:** https://www.youtube.com/watch?v=w_tnj7THGzU
 
 ### Servicios utilizados
 
@@ -508,7 +508,7 @@ Datos de Consorcio360
 
 ### Consideraciones sobre los servicios
 
-- Render puede demorar unos instantes en responder si el servicio se encuentra inactivo por un período de tiempo. En ese caso, es necesario esperar a que el backend vuelva a estar disponible y refrescar la pagina
+- Render puede demorar unos instantes en responder si el servicio se encuentra inactivo por un período de tiempo. En ese caso, es necesario esperar a que el backend vuelva a estar disponible y refrescar la página.
 - La disponibilidad de la aplicación depende del funcionamiento de los servicios externos utilizados.
 - Las modificaciones realizadas en el código fuente deben subirse al repositorio de GitHub para que puedan incorporarse a los despliegues correspondientes, según la configuración de integración de cada servicio.
 - Las variables de entorno y credenciales de conexión se configuran desde los paneles de administración de los servicios. No deben publicarse contraseñas, claves secretas ni datos sensibles dentro del repositorio.
