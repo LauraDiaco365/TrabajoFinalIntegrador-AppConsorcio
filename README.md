@@ -72,19 +72,21 @@ Entre los principales avances se destacan:
 ### Frontend
 - **React 19** — interfaz de usuario de tipo SPA.
 - **Vite 8** — servidor de desarrollo y herramienta de construcción del frontend.
-- **Node.js y pnpm** — entorno de ejecución y gestor de paquetes.
+- **Node.js y npm** — entorno de ejecución y gestor de paquetes.
 - **CSS tradicional** — estilos propios, sin frameworks de estilos.
 
 ### Base de datos
 - **PostgreSQL 16** — sistema de gestión de base de datos relacional utilizado en el entorno local.
 
 ### Pruebas
-- **Pytest + pytest-django** — ejecución de pruebas automatizadas del backend.
-- **Django Test Framework** — alternativa de ejecución de pruebas integrada en Django.
+### Pruebas
+- **Django Test Framework** — ejecución de las pruebas automatizadas del backend mediante `python manage.py test`.
 
 ### Versionado y despliegue
 - **Git + GitHub** — repositorio y control de versiones.
-- **Render** — plataforma prevista para el despliegue online del backend y la base de datos. El despliegue de producción queda como tarea pendiente de la etapa final.
+- **Render** — despliegue del backend.
+- **Vercel** — publicación del frontend.
+- **Supabase** — alojamiento de la base de datos PostgreSQL de producción.
 
 > **Criterio de selección:** se priorizó un stack conocido, maduro y de bajo costo de configuración. Django proporciona ORM, autenticación y panel de administración, lo que permite concentrar el desarrollo en las reglas de negocio del dominio.
 
@@ -131,13 +133,13 @@ TrabajoFinalIntegrador-AppConsorcio/
 ├── frontend/                          # Aplicación React + Vite
 │   ├── src/
 │   ├── package.json
-│   └── pnpm-lock.yaml
+│   └── package-lock.json
 ├── .gitignore
 ├── README.md
 └── requirements.txt                   # Dependencias Python del backend
 ```
 
-> **Nota sobre la infraestructura:** el entorno de desarrollo se ejecuta de forma nativa con un entorno virtual de Python, PostgreSQL local y Vite. No se utiliza Docker Compose. Para la publicación online se prevé utilizar Render.
+> **Nota sobre la infraestructura:** el entorno de desarrollo se ejecuta de forma nativa con un entorno virtual de Python, PostgreSQL local y Vite. La aplicación se encuentra publicada en Vercel y Render, con PostgreSQL alojado en Supabase.
 
 ---
 
@@ -257,22 +259,10 @@ Las pruebas cubren distintos comportamientos del sistema, entre ellos permisos p
 Desde la carpeta `backend`, con el entorno virtual activado y las dependencias instaladas:
 
 ```bash
-pytest
-```
-
-También se puede utilizar el ejecutor de pruebas integrado en Django:
-
-```bash
 python manage.py test
 ```
 
 Para ejecutar las pruebas de una aplicación específica, por ejemplo:
-
-```bash
-pytest economia
-```
-
-o:
 
 ```bash
 python manage.py test economia
@@ -285,7 +275,7 @@ python manage.py test economia
 ### Prerrequisitos
 
 - **Python 3.13** o una versión compatible con las dependencias del proyecto.
-- **Node.js** y **pnpm**.
+- **Node.js** y **npm**.
 - **PostgreSQL 16** instalado y funcionando localmente.
 - Una base de datos PostgreSQL creada para el proyecto.
 
@@ -430,7 +420,7 @@ Después de levantar el servidor (`python manage.py runserver`), ingresar a:
 - ✅ **Mantenimientos y reuniones:** funcionalidades implementadas y verificadas.
 - ✅ **Pruebas automatizadas:** 69 pruebas aprobadas.
 - ✅  **Despliegue en Render:**  configuración y verificación online.
-- ✅  **Presentación final:**  completar los materiales de entrega correspondientes.
+- ✅  **Presentación final:**  video de demostración preparado y documentación final en proceso de revisión.
 
 
 ## Aplicación publicada – Consorcio360

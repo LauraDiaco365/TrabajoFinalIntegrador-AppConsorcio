@@ -21,3 +21,6 @@ __pycache__/
 node_modules/
 dist/
 build/
+
+# Archivos estáticos generados por Django
+backend/staticfiles/
