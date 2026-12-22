@@ -56,7 +56,7 @@ Entre los principales avances se destacan:
 - **Mantenimientos:** Se revisaron las validaciones de fechas y la separación entre el seguimiento operativo de un trabajo y su registro económico como gasto.
 - **Reuniones:** Se completó la gestión de convocatorias, estados y resúmenes. Las reuniones finalizadas o canceladas no permiten continuar modificando su información desde la interfaz.
 - **Validaciones y mensajes:** Se mejoró el tratamiento de errores devueltos por el backend para que el usuario pueda comprender los motivos por los que una operación no se realiza.
-- **Pruebas:** Se ejecutó la suite automatizada del backend mediante `pytest`. Las 69 pruebas finalizaron correctamente, sin errores ni fallos.
+- **Pruebas:** Se ejecutó la suite automatizada del backend mediante `python manage.py test`. Las 69 pruebas finalizaron correctamente, sin errores ni fallos.
 
 ---
 
@@ -78,7 +78,6 @@ Entre los principales avances se destacan:
 ### Base de datos
 - **PostgreSQL 16** — sistema de gestión de base de datos relacional utilizado en el entorno local.
 
-### Pruebas
 ### Pruebas
 - **Django Test Framework** — ejecución de las pruebas automatizadas del backend mediante `python manage.py test`.
 
@@ -455,6 +454,19 @@ El despliegue de la aplicación utiliza los siguientes servicios:
    - **Vecino / Propietario:** acceso a las consultas y funcionalidades habilitadas para sus unidades y consorcios.
 
 No es necesario iniciar manualmente el backend ni la base de datos para utilizar la versión publicada.
+
+
+### Usuarios de demostración
+
+Para facilitar la evaluación del sistema, se encuentran disponibles dos cuentas de prueba con distintos perfiles de acceso:
+
+- **Administrador:** permite acceder a las funcionalidades de gestión de Consorcio360.
+- **Vecino:** permite consultar la información correspondiente a sus unidades y utilizar las funcionalidades habilitadas para este perfil.
+
+Ambas cuentas se encuentran creadas y verificadas en el entorno de producción. Las credenciales de acceso se proporcionan junto con la entrega del proyecto para facilitar las pruebas de la aplicación.
+
+Se recomienda ingresar con ambos perfiles para comprobar las diferencias de permisos y funcionalidades según el rol.
+
 
 ### Funcionamiento del despliegue
 

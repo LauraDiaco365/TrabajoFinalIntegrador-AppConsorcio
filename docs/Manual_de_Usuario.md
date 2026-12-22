@@ -13,18 +13,35 @@ La aplicación cuenta con dos perfiles de usuario:
 
 Las opciones disponibles dependen del perfil con el que se ingrese al sistema.
 
+
 ## 2. Acceso a la aplicación
 
-Para ingresar a Consorcio360:
+Consorcio360 cuenta con una versión publicada que permite utilizar el sistema directamente desde un navegador web, sin necesidad de instalar el proyecto ni ejecutar los servidores localmente.
 
-1. Abrir el navegador web.
-2. Ingresar a la dirección de la aplicación.
-3. En la pantalla de inicio de sesión, completar el correo electrónico y la contraseña.
-4. Presionar el botón para iniciar sesión.
+**Enlace de acceso:**
 
-Una vez validado el acceso, el sistema muestra las opciones correspondientes al perfil del usuario.
+https://trabajo-final-integrador-app-consor.vercel.app
 
-Si todavía no se cuenta con un usuario, se puede utilizar la opción de registro disponible en la pantalla de acceso. El registro público corresponde al perfil de vecino.
+Para ingresar:
+
+1. Abrir el enlace de la aplicación.
+2. En la pantalla de inicio de sesión, completar el correo electrónico y la contraseña.
+3. Presionar el botón para iniciar sesión.
+4. Una vez validado el acceso, el sistema mostrará las opciones correspondientes al perfil del usuario.
+
+### Usuarios de demostración
+
+Para facilitar la evaluación del proyecto, se encuentran disponibles dos cuentas de prueba:
+
+- **Administrador:** permite acceder a las funcionalidades de gestión de Consorcio360.
+- **Vecino:** permite consultar la información correspondiente a sus unidades y utilizar las funcionalidades habilitadas para este perfil.
+
+Las credenciales de ambas cuentas se proporcionan junto con la entrega del proyecto.
+
+Se recomienda realizar el recorrido con ambos perfiles para comprobar las diferencias de permisos y funcionalidades.
+
+La aplicación también puede ejecutarse localmente siguiendo los pasos indicados en el README principal del repositorio.
+
 
 ## 3. Uso del sistema como administrador
 
